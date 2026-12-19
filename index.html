@@ -4113,7 +4113,8 @@ var PLACES=[
  {name:'行政楼',view:2,dist:200,aliases:['尚德楼']},
  {name:'篮球场',view:4,dist:330,aliases:['网球场','球场']},
  {name:'停车场',view:0,dist:0,aliases:['停车']},
- {name:'景观湖',view:5,dist:300,aliases:['湖','水系']}
+ {name:'景观湖',view:5,dist:300,aliases:['湖','水系']},
+ {name:'保安岗',view:1,dist:10,aliases:['岗亭','保安岗亭','门岗']}
 ];
 var q=document.getElementById('walker-q'),plate=document.getElementById('walker-plate'),timer=null;
 function show(title,sub){plate.querySelector('b').textContent=title;plate.querySelector('span').textContent=sub;plate.classList.add('on');clearTimeout(timer);timer=setTimeout(function(){plate.classList.remove('on')},4200);}
@@ -4203,6 +4204,85 @@ function build(){
  var q=document.getElementById('walker-q');
  if(q){q.placeholder='找地点：食堂/篮球场/图书馆';}
  window.__qdElements={count:pos.length/3,extra:extra};
+}
+build();
+})();
+</script>
+
+<script>
+/* 航拍对照补齐 2026-12-19：B站神小强FPV实证+用户确认保安岗，位置示意 */
+(function(){
+function build(){
+ var Q=window.__qd; if(!Q){setTimeout(build,300);return;}
+ var pos=[],nor=[],col=[];
+ function hex(h){return [parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];}
+ function quad(a,b,c,d,n,cl){[a,b,c,a,c,d].forEach(function(v){pos.push(v[0],v[1],v[2]);nor.push(n[0],n[1],n[2]);col.push(cl[0],cl[1],cl[2]);});}
+ function box(cx,cy,w,d,h,color,base){
+  base=base||0; var cl=hex(color);
+  var x0=(cx-w/2-640)*.8,x1=(cx+w/2-640)*.8,z0=(cy-d/2-360)*.8,z1=(cy+d/2-360)*.8,y0=base,y1=base+h;
+  quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],cl);
+  quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],cl);
+  quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],cl);
+  quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],cl);
+  quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],cl);
+ }
+ /* 保安岗亭：单层蓝白平屋顶大玻璃窗+宣传栏（南门/北门各一，航拍实证+用户确认） */
+ function booth(cx,cy){
+  box(cx,cy,16,12,7,'#eef2f5');                 /* 白墙体 */
+  box(cx,cy,17.5,13.5,1,'#2b6cb0',7);          /* 蓝色平屋顶边 */
+  box(cx,cy+6.2,13,1,3.6,'#7fb8d8',2.6);       /* 大玻璃窗带 */
+  box(cx,cy-6.2,13,1,3.6,'#7fb8d8',2.6);
+  box(cx-8.2,cy,1,9,3.6,'#7fb8d8',2.6);
+  box(cx+8.2,cy,1,9,3.6,'#7fb8d8',2.6);
+  box(cx,cy+6.4,16,1.2,1.4,'#2b6cb0',.6);      /* 蓝色裙边 */
+  box(cx+16,cy,14,1,5,'#dfe8ee',1.2);          /* 宣传栏 */
+  box(cx+16,cy,14,1.4,.8,'#2b6cb0',6.2);
+  box(cx+10,cy,1,1,6.2,'#888888');box(cx+22,cy,1,1,6.2,'#888888');
+ }
+ booth(778,648);   /* 南校门入口一侧 */
+ booth(778,108);   /* 北校门入口一侧 */
+ /* 南门横向闸门：道闸机箱+红白横杆 */
+ box(800,656,4,4,4.5,'#e8e8e8');
+ for(var i=0;i<8;i++)box(806+i*5.4,656,5.4,1.1,1.1,i%2?'#f2f2f2':'#d42b1e',4.2);
+ /* 南校门广场中央方形花坛：红黄花带+圆形灌木球（盒簇示意） */
+ box(822,602,58,34,1,'#d8d2c4');
+ box(822,602,52,28,1.6,'#3f7d4e',.6);
+ for(var r=0;r<4;r++)box(822,592+r*7,48,3,2.2,r%2?'#f2c230':'#d42b1e',1.4);
+ [[800,592],[822,592],[844,592],[800,612],[822,612],[844,612]].forEach(function(b){
+  box(b[0],b[1],7,7,3,'#2e6b3e',1.6);box(b[0],b[1],5,5,2,'#3f8d52',4.4);});
+ /* 校名墙前红橙绿花坛带 */
+ for(var f=0;f<10;f++)box(782+f*9,632,8,5,1.8,['#d42b1e','#e87b2e','#3f7d4e'][f%3],.4);
+ /* 校外主路：黄网格禁停线+斑马线+信号灯（南门外） */
+ for(var gx=0;gx<7;gx++)box(792+gx*10,692,1.4,26,.25,'#f2c230');
+ for(var gy=0;gy<4;gy++)box(822,682+gy*7,64,1.4,.25,'#f2c230');
+ for(var z=0;z<6;z++)box(884,678+z*5,26,3,.25,'#f2f2f2');
+ box(764,684,1.2,1.2,17,'#3c4248');box(764,684,3.4,2,9,'#222831',13);
+ box(764,685.2,2,1,2,'#d42b1e',19.6);box(764,685.2,2,1,2,'#f2c230',17.2);box(764,685.2,2,1,2,'#2ecc71',14.8);
+ /* 田径场白色膜结构看台：西侧弧形顶棚（阶梯板示意）+桅杆 */
+ for(var t=0;t<9;t++){var ty=232+t*17;box(940,ty,26,15,1.2,'#f4f6f8',15+Math.sin(t/8*Math.PI)*5);}
+ box(940,299,20,150,13,'#cfd6dc');               /* 看台基座 */
+ for(var m2=0;m2<5;m2++)box(928,240+m2*30,1.2,1.2,30,'#e8e8e8');
+ /* 4座高杆照明灯（球场四角） */
+ [[925,215],[1108,215],[925,385],[1108,385]].forEach(function(L){
+  box(L[0],L[1],1.6,1.6,38,'#9aa4ac');box(L[0],L[1],10,3,5,'#3c4248',38);
+  box(L[0]-3,L[1],2.4,3.4,3,'#fff2cc',39);box(L[0]+3,L[1],2.4,3.4,3,'#fff2cc',39);});
+ /* 宿舍低层裙房连接体（示意） */
+ box(745,168,70,30,8,'#e6d9c4');box(845,168,64,30,8,'#e6d9c4');
+ box(745,168,74,34,1.2,'#9a4a38',8);box(845,168,68,34,1.2,'#9a4a38',8);
+ /* 主要建筑屋顶楼梯间小屋（示意几座） */
+ [[820,433,44],[793,143,25],[925,478,22],[868,196,17],[333,309,24]].forEach(function(R){
+  box(R[0],R[1],18,14,6,'#ded5c6',R[2]);box(R[0],R[1],20,16,1,'#6b7a86',R[2]+6);});
+ /* 中央广场蓝色标识牌 */
+ box(822,532,1.2,1.2,12,'#888888');box(822,532,16,1.4,7,'#2456c8',11);
+ box(822,532.8,12,1,1.6,'#f2f2f2',15);
+ var g=new Q.Geo();
+ g.setAttribute('position',new Q.Attr(new Float32Array(pos),3));
+ g.setAttribute('normal',new Q.Attr(new Float32Array(nor),3));
+ g.setAttribute('color',new Q.Attr(new Float32Array(col),3));
+ var m=new Q.Mat({vertexShader:'attribute vec3 color;varying vec3 vC;varying vec3 vN;varying float vz;void main(){vC=color;vN=normal;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vz=1.+gl_Position.w;}',
+ fragmentShader:'varying vec3 vC;varying vec3 vN;varying float vz;void main(){float d=.62+.38*max(vN.y,0.)+.12*abs(vN.x);gl_FragDepth=log2(max(vz,1.e-6))/log2(4601.);gl_FragColor=vec4(vC*d,1.);}'});
+ var mesh=new Q.Mesh(g,m);mesh.frustumCulled=false;Q.scene.add(mesh);
+ window.__qdAerial={count:pos.length/3};
 }
 build();
 })();
