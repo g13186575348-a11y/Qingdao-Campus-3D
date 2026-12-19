@@ -4098,6 +4098,7 @@ three/build/three.module.js:
 (function(){
 var PLACES=[
  {name:'校园全景',view:0,dist:0,aliases:['全景','校园']},
+ {name:'西校门',view:6,dist:430,aliases:['西门','西大门','GATE-102']},
  {name:'南校门',view:1,dist:0,aliases:['校门','校名墙','校名墙广场','GATE-101']},
  {name:'图书馆',view:2,dist:120,aliases:['借阅大厅','自习室','阅览室','研讨室','LIB-101','LIB-102','LIB-201','LIB-202']},
  {name:'艺术演播中心',view:3,dist:230,aliases:['演播厅','排练厅','艺术中心','ART-101','ART-201']},
@@ -4119,6 +4120,9 @@ function show(title,sub){plate.querySelector('b').textContent=title;plate.queryS
 function find(){
  var text=q.value.trim().toLowerCase();if(!text)return;
  var hit=null,room=null;
+ for(var e=0;e<PLACES.length&&!hit;e++){var ep=PLACES[e];
+  if(ep.name.toLowerCase()===text)hit=ep;
+  else for(var k=0;k<ep.aliases.length;k++)if(ep.aliases[k].toLowerCase()===text){hit=ep;room=ep.aliases[k];break;}}
  for(var i=0;i<PLACES.length&&!hit;i++){var p=PLACES[i];
   if(p.name.toLowerCase().indexOf(text)>=0||text.indexOf(p.name.toLowerCase())>=0)hit=p;
   else for(var j=0;j<p.aliases.length;j++){var a=p.aliases[j].toLowerCase();
@@ -4156,15 +4160,24 @@ function build(){
  [250,295,340].forEach(function(y,i){box(1075,y,52,36,.5,i%2?'#3f7d4e':'#b5523c');box(1056,y,1.2,1.2,7,'#dddddd');box(1094,y,1.2,1.2,7,'#dddddd');});
  box(1016,392,110,34,.5,'#2e7d5b');
  /* 有据：北侧停车场+车辆 */
- box(700,118,300,34,.4,'#4a4d52');
- for(var i=0;i<14;i++)box(575+i*19,112+(i%2)*13,9,4.5,2.6,['#e8e8e8','#222831','#8a1f1f','#2b4c7e','#c0c4c8'][i%5],.4);
+ box(725,104,470,26,.4,'#4a4d52');
+ for(var i=0;i<22;i++)box(510+i*20,99+(i%2)*11,9,4.5,2.6,['#e8e8e8','#222831','#8a1f1f','#2b4c7e','#c0c4c8'][i%5],.4);
  /* 有据：食堂（和园/润园）近宿舍区 */
  box(868,196,96,52,17,'#e6d9c4');box(868,196,100,56,1.6,'#9a4a38',17);box(868,223,60,1.5,4,'#b5523c',11);
  /* 有据：行政楼近图书馆东侧 */
  box(925,478,70,44,22,'#ded5c6');box(925,478,74,48,1.6,'#6b7a86',22);
  /* 有据：南围墙（校门处留口）+ 西门传达（推测位置） */
  box(520,662,560,2.5,3.2,'#cfc8ba');box(985,662,250,2.5,3.2,'#cfc8ba');
- box(185,438,26,18,7,'#e6d9c4');box(185,438,30,22,1.2,'#9a4a38',7);
+ /* 西校门（卫星图西片西侧入口，位置示意）：门柱+横梁校名牌+伸缩门+传达室 */
+ box(168,404,7,7,15,'#ded5c6');box(168,472,7,7,15,'#ded5c6');
+ box(168,404,9,9,1.6,'#9a4a38',15);box(168,472,9,9,1.6,'#9a4a38',15);
+ box(168,438,5,72,6,'#cfc8ba',13);box(164.5,438,1.4,58,4.2,'#8a1f1f',13.8);
+ for(var gi=0;gi<9;gi++)box(168,412+gi*6.5,1.2,4.6,5.2,gi%2?'#c0c4c8':'#7d858d');
+ box(168,438,1.6,62,1,'#5a6068',5.4);
+ box(196,486,28,18,7,'#e6d9c4');box(196,486,32,22,1.2,'#9a4a38',7);box(182,486,1.4,12,3.6,'#2b4c7e',3.2);
+ box(150,438,44,64,.35,'#4a4d52');box(205,438,70,56,.35,'#565a60');
+ /* 西片蓝色网球场（卫星图西片西南蓝色场，位置示意） */
+ box(185,545,64,44,.5,'#2456c8');box(185,545,58,2,.9,'#f2f2f2',.5);
  /* 有据：旗杆广场 */
  box(822,562,1,1,26,'#e8e8e8');box(830,562,15,.6,9,'#d42b1e',16.5);box(822,562,26,18,1,'#d8d2c4');
  /* 有据：景观水面（中心绿地） */
@@ -4185,7 +4198,7 @@ function build(){
  fragmentShader:'varying vec3 vC;varying vec3 vN;varying float vz;void main(){float d=.62+.38*max(vN.y,0.)+.12*abs(vN.x);gl_FragDepth=log2(max(vz,1.e-6))/log2(4601.);gl_FragColor=vec4(vC*d,1.);}'});
  var mesh=new Q.Mesh(g,m);mesh.frustumCulled=false;Q.scene.add(mesh);
  /* 寻房补录 */
- var extra=[['食堂',9,420],['和园餐厅',9,420],['润园餐厅',9,420],['行政楼',2,200],['篮球场',4,330],['网球场',4,350],['停车场',0,0],['西门',6,430],['公交站',1,60],['景观湖',5,300]];
+ var extra=[['食堂',9,420],['和园餐厅',9,420],['润园餐厅',9,420],['行政楼',2,200],['篮球场',4,330],['网球场',4,350],['停车场',0,0],['西校门',6,430],['西门',6,430],['公交站',1,60],['景观湖',5,300]];
  var q=document.getElementById('walker-q');
  if(q){q.placeholder='找地点：食堂/篮球场/图书馆';}
  window.__qdElements={count:pos.length/3,extra:extra};
