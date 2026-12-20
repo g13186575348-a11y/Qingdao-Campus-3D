@@ -5938,11 +5938,6 @@ ui.innerHTML=`
 #vehBtns button.big{background:linear-gradient(135deg,#7b3ff2,#ff5e7a);border:0}
 #vehBtns button:active{transform:scale(.95)}
 #vehPrompt{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(10,18,26,.85);color:#ffe9b0;border-radius:20px;padding:9px 18px;font-size:15px;display:none;white-space:nowrap}
-#vehChat{position:absolute;left:12px;bottom:12px;width:min(320px,calc(100vw - 130px));display:none;flex-direction:column;gap:6px}
-#vehChatList{background:rgba(14,22,32,.72);border-radius:14px;padding:8px 11px;color:#e8f2f8;font-size:13px;line-height:1.45;max-height:128px;overflow-y:auto}
-#vehChatRow{display:flex;gap:6px;pointer-events:auto}
-#vehChatRow input{flex:1;height:40px;border-radius:20px;border:1px solid #ffffff33;background:rgba(16,26,36,.9);color:#fff;padding:0 14px;font-size:14px;min-width:0}
-#vehChatRow button{height:40px;padding:0 16px;border-radius:20px;border:0;background:#ff8c42;color:#fff;font-weight:700;cursor:pointer}
 #vehJoy{position:absolute;left:18px;bottom:170px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.10);border:1px solid #ffffff33;display:none;pointer-events:auto;touch-action:none}
 #vehJoyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
 .vehName{position:absolute;transform:translate(-50%,-100%);background:rgba(12,20,30,.78);color:#fff;font-size:12px;padding:3px 9px;border-radius:11px;white-space:nowrap;pointer-events:none}
@@ -5958,7 +5953,7 @@ ui.innerHTML=`
 @media(max-width:700px){#vehHud{top:118px}#vehBtns{bottom:150px}#vehRegion{top:128px;font-size:18px}}
 </style>
 <div class="card" id="vehJoin">
- <h2>🚗 进校园开车</h2><p>两个人一起开：小汽车、电动车、共享单车，还有南门广场的狂飙战车和大米 J8。走路太慢，开车代步。</p>
+ <h2>🚗 进校园开车</h2><p>小汽车、电动车、共享单车，还有南门广场的狂飙战车和大米 J8。走路太慢，开车代步。</p>
  <input id="vehName" maxlength="12" placeholder="你的昵称">
  <div class="row"><button id="vehM" class="on">👦 男生</button><button id="vehF">👧 女生</button></div>
  <div class="row" id="vehColors"></div>
@@ -5975,8 +5970,6 @@ ui.innerHTML=`
  <button id="vehExit">退出驾驶</button>
 </div>
 <div id="vehJoy"><div id="vehJoyKnob"></div></div>
-<div id="vehChat"><div id="vehChatList"></div>
- <div id="vehChatRow"><input id="vehChatIn" maxlength="80" placeholder="说点什么…"><button id="vehChatSend">发送</button></div></div>
 <div id="vehLabels"></div>`;
 document.body.appendChild(ui);
 let $=id=>document.getElementById(id);
@@ -5994,63 +5987,17 @@ try{let saved=JSON.parse(localStorage.getItem('qdVeh')||'{}');
 function hud(){
   let h=$('vehHud');if(!me.on){h.style.display='none';return}
   h.style.display='block';
-  let others=[...remotes.values()].map(r=>r.name).join('、');
-  h.innerHTML=`<b>${me.name}</b> ${wsState==='on'?'🟢 联机中':'🟡 单机'}<br>`+
-    (others?`同校：${others}<br>`:'还没有其他人进来<br>')+
+  h.innerHTML=`<b>${me.name}</b><br>`+
     (me.mode==='drive'?`驾驶 ${me.veh.name}`:me.mode==='pass'?`乘坐 ${me.veh.name}`:'步行 · WASD 移动')+
     `<br><span style="color:#9fc">E 上下车 · Shift 氮气/跑</span>`+(curRegion?`<br>📍 ${curRegion.name}`:'');
   let sp=$('vehSpeed');
   if(me.mode!=='walk'){sp.style.display='block';
     sp.innerHTML=`<b>${Math.round(Math.abs(me.veh.speed)*3.6)}</b> km/h<br>${me.veh.name}`}
   else sp.style.display='none'}
-function chatAdd(name,text,sys){
-  chatLog.push({name,text,sys});if(chatLog.length>50)chatLog.shift();
-  $('vehChatList').innerHTML=chatLog.map(c=>sys&&c.sys?
-    `<div style="text-align:center;color:#ffd98a;font-size:12px">${c.text}</div>`:
-    `<div><b>${c.name}</b> ${c.text}</div>`).join('');
-  $('vehChatList').scrollTop=1e6}
-/* ---------- 联机 ---------- */
-function wsUrl(){
-  let q=new URLSearchParams(location.search).get('ws');if(q)return q;
-  if(location.protocol==='http:'||location.protocol==='https:')
-    return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/tbws/';
-  return 'ws://127.0.0.1:8767/'}
-function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function myS(){return me.mode==='drive'?me.veh.idx:me.mode==='pass'?32+me.veh.idx:-1}
-function connect(){
-  try{ws=new WebSocket(wsUrl())}catch(err){wsState='off';hud();return}
-  ws.onopen=()=>{wsState='on';
-    send({t:'join',name:me.name,color:me.color+me.gender,style:'person',
-      p:[me.x,0,me.z],room:'qingdao-campus'});hud()};
-  ws.onclose=()=>{wsState='off';hud();if(me.on)setTimeout(connect,4000)};
-  ws.onerror=()=>{try{ws.close()}catch(err){}};
-  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(err){return}
-    if(m.t==='welcome'){me.id=m.id;me.joined=true;
-      (m.players||[]).forEach(p=>addRemote(p));
-      (m.history||[]).slice(-8).forEach(h=>chatAdd(h.name||'',h.text,h.kind==='sys'));hud()}
-    else if(m.t==='join')addRemote(m.player);
-    else if(m.t==='leave'){let r=remotes.get(m.id);
-      if(r){vehGroup.remove(r.avatar.root);r.label.remove();
-        if(r.vehIdx>=0)vehicles[r.vehIdx].driver=null;remotes.delete(m.id)}hud()}
-    else if(m.t==='pos'){let r=remotes.get(m.id);if(!r)return;
-      r.tx=m.p[0];r.tz=m.p[2];r.thd=m.a;r.speed=m.b||0;
-      let s=m.s,vi=s>=32?s-32:s,seat=s>=32?1:0;
-      if(vi!==r.vehIdx||seat!==r.seat){
-        if(r.vehIdx>=0&&vehicles[r.vehIdx].driver===m.id)vehicles[r.vehIdx].driver=null;
-        r.vehIdx=vi;r.seat=seat;
-        if(vi>=0&&seat===0)vehicles[vi].driver=m.id}}
-    else if(m.t==='chat'){if(m.text&&m.text.indexOf('\u0001DOG:')===0)dogEvent(m.text.slice(5),false);
-      else chatAdd(m.name,m.text,false)}
-    else if(m.t==='emote'){let r=remotes.get(m.id);if(r)r.waveT=performance.now()/1000}}};
-function addRemote(p){
-  if(!p||p.id===me.id||remotes.has(p.id))return;
-  let color=(p.color||'#ff8c42').slice(0,7),gender=(p.color||'').slice(7,8)==='f'?'f':'m';
-  let avatar=makeAvatar(p.name,color,gender);
-  let label=document.createElement('div');label.className='vehName';label.textContent=p.name;
-  $('vehLabels').appendChild(label);
-  remotes.set(p.id,{id:p.id,name:p.name,color,gender,x:p.p?p.p[0]:me.x,z:p.p?p.p[2]:me.z,
-    tx:p.p?p.p[0]:me.x,tz:p.p?p.p[2]:me.z,heading:p.a||0,thd:p.a||0,speed:0,
-    vehIdx:-1,seat:0,avatar,label,phase:0,waveT:0});hud()}
+function chatAdd(){}
+/* ---------- 单机（无联机） ---------- */
+function send(){}
+function myS(){return me.mode==='drive'?me.veh.idx:-1}
 /* ---------- 上下车 ---------- */
 function nearestVehicle(){
   let best=null,bd=1e9;
@@ -6060,8 +6007,7 @@ function nearestVehicle(){
 function enterVehicle(){
   if(me.mode!=='walk')return exitVehicle();
   let{veh,dist}=nearestVehicle();if(!veh||dist>7)return;
-  if(veh.driver&&veh.driver!==me.id){me.mode='pass';me.seat=1}
-  else{me.mode='drive';me.seat=0;veh.driver=me.id}
+  me.mode='drive';me.seat=0;veh.driver='me'
   me.veh=veh;veh.doorT=1;
   if(veh.kind==='war'||veh.kind==='j8')startEngine();
   hud();sendPos(true)}
@@ -6072,13 +6018,7 @@ function exitVehicle(){
   me.x=v.x+Math.cos(v.heading)*2.2;me.z=v.z-Math.sin(v.heading)*2.2;
   me.heading=v.heading;me.mode='walk';me.veh=null;stopEngine();
   hud();sendPos(true)}
-function sendPos(force){
-  let now=performance.now();
-  if(!force&&now-lastPosSend<90)return;lastPosSend=now;
-  let p=me.mode==='walk'?[me.x,0,me.z]:[me.veh.x,0,me.veh.z];
-  let a=me.mode==='walk'?me.heading:me.veh.heading;
-  let b=me.mode==='walk'?me.speed:me.veh.speed;
-  send({t:'pos',p,a,b,s:myS()})}
+function sendPos(){}
 /* ---------- 引擎声浪（WebAudio 合成） ---------- */
 let eng=null;
 function startEngine(){
@@ -6103,15 +6043,11 @@ window.addEventListener('blur',()=>keys.clear());
 function toggleTop(){let v=me.veh;if(v&&v.topPivot){v.topOn=!v.topOn;v.topPivot.visible=true}}
 $('vehEnter').onclick=()=>enterVehicle();
 $('vehTop').onclick=()=>toggleTop();
-$('vehWave').onclick=()=>{me.waveT=performance.now()/1000;send({t:'emote',kind:'wave'})};
+$('vehWave').onclick=()=>{me.waveT=performance.now()/1000};
 $('vehExit').onclick=()=>{if(me.mode!=='walk')exitVehicle();
   me.on=false;window.__vehOn=false;$('vehJoin').style.display='block';
-  $('vehBtns').style.display='none';$('vehChat').style.display='none';
+  $('vehBtns').style.display='none';
   $('vehJoy').style.display='none';hud()};
-$('vehChatSend').onclick=sendChat;
-$('vehChatIn').addEventListener('keydown',ev=>{if(ev.code==='Enter')sendChat();ev.stopPropagation()});
-function sendChat(){let t=$('vehChatIn').value.trim();if(!t)return;
-  $('vehChatIn').value='';send({t:'chat',text:t})}
 /* 摇杆 + 触摸按钮 */
 let joyEl=$('vehJoy'),knob=$('vehJoyKnob'),joyId=null;
 joyEl.addEventListener('pointerdown',ev=>{joyId=ev.pointerId;joyEl.setPointerCapture(joyId);joyMove(ev)});
@@ -6129,7 +6065,7 @@ nitroBtn.addEventListener('pointercancel',()=>touchBtn.nitro=false);
 /* 拖动转视角（驾驶/步行时） */
 let dragId=null,dragXY=null;
 document.addEventListener('pointerdown',ev=>{
-  if(!me.on||ev.target.closest('#vehUi .card,#vehBtns,#vehChat,#vehJoy,button,input,nav'))return;
+  if(!me.on||ev.target.closest('#vehUi .card,#vehBtns,#vehJoy,button,input,nav'))return;
   dragId=ev.pointerId;dragXY=[ev.clientX,ev.clientY]});
 document.addEventListener('pointermove',ev=>{
   if(ev.pointerId!==dragId)return;
@@ -6147,9 +6083,8 @@ function startCampus(name,gender,color){
     me.avatarGender=me.gender;me.avatarColor=me.color}
   me.on=true;window.__vehOn=true;
   $('vehJoin').style.display='none';
-  $('vehBtns').style.display='flex';$('vehChat').style.display='flex';
+  $('vehBtns').style.display='flex';
   if('ontouchstart' in window)$('vehJoy').style.display='block';
-  if(!ws||ws.readyState>1)connect();
   hud()}
 $('vehGo').onclick=()=>startCampus($('vehName').value.trim()||'游客');
 $('vehLook').onclick=()=>{$('vehJoin').style.display='none';
@@ -6280,7 +6215,7 @@ function dogEvent(ev,local){
   if(ev==='apology'&&dog.apologyT<0){
     dog.apologyT=0;dog.state='apology';dog.speed=0;
     dog.coolUntil=Math.max(dog.coolUntil,performance.now()/1000+45);
-    chatAdd('','🐶 狗学长：对不起大家，我不该偷外卖',true)}
+}
   else if(ev.indexOf('flee')===0&&dog.state!=='apology'){
     dog.state='flee';dog.fleeT=2.2;dog.carry=true}}
 function triggerApology(broadcast){
@@ -6288,11 +6223,10 @@ function triggerApology(broadcast){
   if(dog.apologyT>=0||now<dog.coolUntil)return false;
   dog.coolUntil=now+45;
   dogEvent('apology',true);
-  if(broadcast)send({t:'chat',text:'\u0001DOG:apology'});
   return true}
 function seeded(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function updateDog(dt,time,camera){
-  /* 同种子行为：以墙钟分段决定溜达目标，各端一致；逃跑/道歉走事件广播 */
+  /* 溜达目标以墙钟分段决定 */
   let now=Date.now()/1000;
   if(dog.apologyT>=0){
     dog.apologyT+=dt;let at=dog.apologyT;
@@ -6322,8 +6256,7 @@ function updateDog(dt,time,camera){
       let d=Math.hypot(me.x-dog.x,me.z-dog.z);
       if(d<3.6)triggerApology(true);
       else if(d<6.5&&now>dog.coolUntil-40){
-        dog.state='flee';dog.fleeT=2.2;dog.carry=true;
-        send({t:'chat',text:'\u0001DOG:flee'})}}
+        dog.state='flee';dog.fleeT=2.2;dog.carry=true}}
     if(dog.state==='flee'){
       dog.fleeT-=dt;
       let away=Math.atan2(dog.x-me.x,dog.z-me.z);
@@ -6465,11 +6398,11 @@ function tick(dt,camera,orbit){
         eng.osc.frequency.value=f;eng.osc2.frequency.value=f*.5+2;
         eng.fl.frequency.value=500+Math.abs(v.speed)*45;
         eng.gn.gain.value=.028+Math.abs(v.speed)*.0016}
-    }else{ /* 副驾：跟随车辆（本地或远端驱动） */
+    }else{ /* 乘坐：跟随车辆 */
       me.x=v.x;me.z=v.z;me.heading=v.heading}
     seatPose(me.avatar,v,me.seat,dt,time);
   }
-  /* 远端玩家 */
+  /* 其他玩家（单机无） */
   for(let r of remotes.values()){
     let k=Math.min(1,dt*7);
     let px=r.x,pz=r.z;
@@ -6493,7 +6426,7 @@ function tick(dt,camera,orbit){
   let pr=$('vehPrompt');
   if(me.mode==='walk'){let{veh,dist}=nearestVehicle();
     if(veh&&dist<7){pr.style.display='block';
-      pr.textContent=`按 E ${veh.driver&&veh.driver!==me.id?'坐副驾':'上车'} · ${veh.name}`;
+      pr.textContent=`按 E 上车 · ${veh.name}`;
       $('vehEnter').textContent='上车 (E)'}
     else{pr.style.display='none';$('vehEnter').textContent='上车 (E)'}}
   else{pr.style.display='none';$('vehEnter').textContent='下车 (E)'}
@@ -6530,7 +6463,7 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
   teleport:(mx,my)=>{let w=W2(mx,my,0);me.x=w[0];me.z=w[2];sendPos(true)},
   setKeys:(arr)=>{keys.clear();(arr||[]).forEach(k=>keys.add(k))},
   press:(code,down)=>{if(down)keys.add(code);else keys.delete(code)},
-  chat:(t)=>{send({t:'chat',text:t})},chatLog:()=>chatLog.slice(),
+  chat:()=>{},chatLog:()=>[],
   toggleTop,apologize:()=>triggerApology(true),
   dog:()=>({x:dog.x,z:dog.z,state:dog.state,carry:dog.carry,apologyT:dog.apologyT}),
   region:()=>curRegion?curRegion.name:null,
