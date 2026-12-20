@@ -5487,11 +5487,11 @@ void main(){
    float up=smoothstep(.32,.86,N.y);
    float cover=up*(.72+.28*noise(point.xz*.31));
    if(kind==1)cover*=.22;
-   if(kind==9||kind==10||kind==12)cover=0.;
-   if(point.y<.3 && (point.z>245. || point.z< -247. || (point.x>237. && point.z>-141. && point.z<78.)))cover*=.26;
+   if(kind==9||kind==12)cover=0.;if(kind==10)cover*=.85;
+   if(point.y<.3 && (point.z>245. || point.z< -247. || (point.x>237. && point.z>-141. && point.z<78.)))cover*=.85;
    if(kind==2)cover=max(cover,.85);
    if(kind==6)rgb=mix(rgb,vec3(.38,.32,.27),snow*.85);
-   vec3 snowCol=vec3(.90,.94,.99)*(.60+.40*max(nl,0.))*(.70+.30*shadow);
+   vec3 snowCol=vec3(.84,.89,.96)*(.60+.40*max(nl,0.))*(.70+.30*shadow);
    snowCol=mix(snowCol,vec3(1.,.85,.70)*(.55+.45*max(nl,0.)),dusk*.55);
    snowCol=mix(snowCol,vec3(.42,.50,.66),night*.85);
    rgb=mix(rgb,snowCol,clamp(cover,0.,1.)*snow);
@@ -5514,7 +5514,7 @@ void main(){
   if(point.y<1.4 && point.z> -101. && point.z<20.)rgb+=vec3(.43,.32,.16)*exp(-.068*dot(L,L))*night;
  }
  float haze=1.-exp(-dist*(.000073+snow*.00016));
- vec3 hazeCol=mix(mix(vec3(.873,.928,.97),vec3(1.,.791,.638),dusk),vec3(.92,.95,.98),snow*.8);
+ vec3 hazeCol=mix(mix(vec3(.873,.928,.97),vec3(1.,.791,.638),dusk),vec3(.90,.93,.97),snow*.5);
  hazeCol=mix(hazeCol,vec3(.10,.14,.23),night);
  rgb=mix(rgb,hazeCol,haze);
  rgb=(rgb-.47)*1.045+.481;
@@ -5522,7 +5522,7 @@ void main(){
 }`;async function Dl(i){let t=new Fs({canvas:i,antialias:!QDLoad.lite,alpha:!0,powerPreference:"high-performance"}),e=new Os,n=new ve(36,1,.12,4600),s=Math.min(t.capabilities.maxTextureSize,QDLoad.lite?1024:innerWidth<=860?2048:4096),r=new He(s,s*.75,{minFilter:Se,magFilter:Se,depthTexture:new Mi(s,s*.75,cn)}),a=await new zs().loadAsync(QDLoad.texture());a.flipY=!1,a.anisotropy=4;let o={ao:{value:a},depthTex:{value:r.depthTexture},ray:{value:new Pt(-.52,.62)},stepUV:{value:new Pt(1/s,1/(s*.75))},dusk:{value:0},snow:{value:1},season:{value:3},night:{value:0}},l=new Re({uniforms:{ray:o.ray,snow:o.snow},vertexShader:dm,fragmentShader:"uniform float snow;varying float vKind;void main(){if(snow>.35&&vKind>5.5&&vKind<6.5)discard;gl_FragColor=vec4(1.);}",side:Ue}),c=new Re({uniforms:o,vertexShader:fm,fragmentShader:pm,side:Ue});await um(e,c);
 window.__qd={scene:e,camera:n,renderer:t,base:e.children.slice(),added:[],material:c,Geo:dn,Attr:ge,Mesh:Ae,Xn,loadTexture:url=>new zs().loadAsync(url)};
 await qdRepair(window.__qd);
-QDLoad.step("正在生成光影");await QDLoad.pause();let snowTime={value:0},xmasCtl={on:!0,uniform:{value:1}},snowMesh=(()=>{let N=QDLoad.lite?620:2000,pos=new Float32Array(N*12),cor=new Float32Array(N*8),sed=new Float32Array(N*4),idx=new Uint32Array(N*6),corners=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<N;k++){let x=(Math.random()*2-1)*620,y=Math.random()*280,z=(Math.random()*2-1)*620,sd=Math.random();for(let q=0;q<4;q++){pos.set([x,y,z],(k*4+q)*3);cor.set(corners[q],(k*4+q)*2);sed[k*4+q]=sd}idx.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}let g=new dn;g.setAttribute("position",new ge(pos,3));g.setAttribute("corner",new ge(cor,2));g.setAttribute("seed",new ge(sed,1));g.setIndex(new ge(idx,1));let m=new Re({uniforms:{uTime:snowTime,uSnow:o.snow,uXmas:xmasCtl.uniform},transparent:!0,depthWrite:!1,vertexShader:`attribute vec2 corner;attribute float seed;uniform float uTime;uniform float uXmas;varying vec2 vC;varying float vA;varying float vz;void main(){vec3 p=position;p.y=mod(p.y-uTime*(7.+seed*9.),280.);p.x+=sin(uTime*(.6+seed)+seed*40.)*6.+uTime*3.5;p.z+=cos(uTime*(.5+seed*.7)+seed*31.)*5.;p.x=cameraPosition.x+mod(p.x-cameraPosition.x+450.,900.)-450.;p.z=cameraPosition.z+mod(p.z-cameraPosition.z+450.,900.)-450.;vec4 mv=modelViewMatrix*vec4(p,1.);float dist=max(-mv.z,1.);mv.xy+=corner*(.35+seed*.85)*(1.+uXmas*.55);vC=corner;vA=(1.-smoothstep(220.,700.,dist))*smoothstep(2.5,14.,dist);gl_Position=projectionMatrix*mv;vz=1.+gl_Position.w;}`,fragmentShader:`uniform float uSnow;uniform float uXmas;varying vec2 vC;varying float vA;varying float vz;void main(){float a=(1.-smoothstep(.25,1.,length(vC)))*.85*vA*uSnow*(1.+uXmas*.7);if(a<.01)discard;gl_FragDepth=log2(max(vz,1.e-6))/log2(4601.);gl_FragColor=vec4(vec3(.97,.985,1.),a);}`});let mesh=new Ae(g,m);mesh.frustumCulled=!1;mesh.renderOrder=10;e.add(mesh);return mesh})();
+QDLoad.step("正在生成光影");await QDLoad.pause();let snowTime={value:0},xmasCtl={on:!0,uniform:{value:1}},snowMesh=(()=>{let N=QDLoad.lite?620:2000,pos=new Float32Array(N*12),cor=new Float32Array(N*8),sed=new Float32Array(N*4),idx=new Uint32Array(N*6),corners=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<N;k++){let x=(Math.random()*2-1)*620,y=Math.random()*280,z=(Math.random()*2-1)*620,sd=Math.random();for(let q=0;q<4;q++){pos.set([x,y,z],(k*4+q)*3);cor.set(corners[q],(k*4+q)*2);sed[k*4+q]=sd}idx.set([k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3],k*6)}let g=new dn;g.setAttribute("position",new ge(pos,3));g.setAttribute("corner",new ge(cor,2));g.setAttribute("seed",new ge(sed,1));g.setIndex(new ge(idx,1));let m=new Re({uniforms:{uTime:snowTime,uSnow:o.snow,uXmas:xmasCtl.uniform},transparent:!0,depthWrite:!1,vertexShader:`attribute vec2 corner;attribute float seed;uniform float uTime;uniform float uXmas;varying vec2 vC;varying float vA;varying float vz;void main(){vec3 p=position;p.y=mod(p.y-uTime*(7.+seed*9.),280.);p.x+=sin(uTime*(.6+seed)+seed*40.)*6.+uTime*3.5;p.z+=cos(uTime*(.5+seed*.7)+seed*31.)*5.;p.x=cameraPosition.x+mod(p.x-cameraPosition.x+450.,900.)-450.;p.z=cameraPosition.z+mod(p.z-cameraPosition.z+450.,900.)-450.;vec4 mv=modelViewMatrix*vec4(p,1.);float dist=max(-mv.z,1.);mv.xy+=corner*(.48+seed*1.05)*(1.+uXmas*.55);vC=corner;vA=(1.-smoothstep(220.,700.,dist))*smoothstep(2.5,14.,dist);gl_Position=projectionMatrix*mv;vz=1.+gl_Position.w;}`,fragmentShader:`uniform float uSnow;uniform float uXmas;varying vec2 vC;varying float vA;varying float vz;void main(){float a=(1.-smoothstep(.25,1.,length(vC)))*.95*vA*uSnow*(1.+uXmas*.7);if(a<.01)discard;gl_FragDepth=log2(max(vz,1.e-6))/log2(4601.);gl_FragColor=vec4(vec3(.97,.985,1.),a);}`});let mesh=new Ae(g,m);mesh.frustumCulled=!1;mesh.renderOrder=10;e.add(mesh);return mesh})();
 let xmasGroup=(()=>{let P=[],C=[],E=[],I=[],vi=0;
 let W=(mx,my,h)=>[(mx-640)*.8,h,(my-360)*.8];
 let push=(pt,col,emi,ph)=>{P.push(pt[0],pt[1],pt[2]);C.push(col[0],col[1],col[2]);E.push(emi,ph||0);return vi++};
@@ -5553,7 +5553,7 @@ let tree=(mx,my,H,R)=>{let[cx,,cz]=W(mx,my,0);
   box(gx,s/2,gz,s*.22,s+.3,s*1.05,[1,.85,.3],.5,a)}
  cone(cx,cz,0,R+3.2,.55,24,[.94,.96,.99]);
 };
-tree(822,578,27,7.2);
+tree(784,564,23,6.2);
 tree(772,632,14,3.8);tree(872,632,14,3.8);
 tree(782,486,12,3.3);tree(862,486,12,3.3);
 let snowman=(mx,my)=>{let[cx,,cz]=W(mx,my,0);
@@ -5563,7 +5563,7 @@ let snowman=(mx,my)=>{let[cx,,cz]=W(mx,my,0);
  bulb(cx-.3,3.95,cz+.78,.09,[.05,.05,.08],0);bulb(cx+.3,3.95,cz+.78,.09,[.05,.05,.08],0);
  box(cx,3.32,cz,1.5,.34,1.5,[.85,.15,.2],.15,0);
  bulb(cx,2.95,cz+.86,.1,[.1,.1,.12],0);bulb(cx,2.5,cz+.8,.1,[.1,.1,.12],0)};
-snowman(848,592);snowman(796,560);
+snowman(848,592);snowman(752,598);
 let string=(x1,y1,h1,x2,y2,h2,sag,nb)=>{let[a,,b]=W(x1,y1,0),[c,,d]=W(x2,y2,0);
  for(let k=0;k<=nb;k++){let f=k/nb,x=a+(c-a)*f,z=b+(d-b)*f,y=h1+(h2-h1)*f-Math.sin(f*3.1416)*sag;
   bulb(x,y,z,.30,PAL[k%6],k*.61)}};
