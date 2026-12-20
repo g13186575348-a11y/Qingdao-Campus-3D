@@ -165,11 +165,11 @@ nav button{scroll-snap-align:center;min-width:max-content;padding:9px 11px}
 }
 @media(max-width:340px){#brand h1{font-size:12px}#qdAngles button{padding:0 4px}}
 
-#brand{height:auto!important}#brand .qd-copy{display:block;font-size:10px;letter-spacing:.08em;color:#7a8b94;margin-top:2px;white-space:nowrap}#loading .qd-copy-load{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;letter-spacing:.1em;color:#5b7482;white-space:nowrap;pointer-events:none;user-select:none}</style><link rel="icon" href="data:,">
+#brand{height:auto!important}#brand .qd-copy{display:block;font-size:10px;letter-spacing:.08em;color:#7a8b94;margin-top:2px;white-space:nowrap}#loading .qd-copy-load{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;letter-spacing:.1em;color:#5b7482;white-space:nowrap;pointer-events:none;user-select:none}#brand .qd-author{display:block;font-size:9px;letter-spacing:.04em;color:#93a3ab;margin-top:1px;line-height:1.45;white-space:normal}#loading .qd-copy-load{bottom:max(14px,env(safe-area-inset-bottom));line-height:1.65}#loading .qd-copy-load span{display:block}#loading .qd-copy-load .qd-author-load{font-size:11px;letter-spacing:.05em;color:#718895;white-space:normal;max-width:92vw}</style><link rel="icon" href="data:,">
 <body><canvas aria-label="胶州校区三维模型"></canvas><div id="anchors"></div>
 <header id="brand" class="pane">
 <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#115176"/><path d="M7 25Q15 6 30 10L32 16Q17 12 7 25M8 28Q24 12 37 22Q27 18 17 30Z" fill="#fbfcf1"/><path d="M9 32Q18 38 25 29Q35 18 41 27Q35 25 31 33Q20 46 9 32" fill="#8adbd6"/><circle cx="37" cy="14" r="3.1" fill="#f3bf6b"/></svg>
-<div><h1>青岛幼儿师范高等专科学校</h1><small>胶州校区　·　3D 校园漫游</small><span class="qd-copy">© 2026 高加杨 · 天工开物</span></div></header>
+<div><h1>青岛幼儿师范高等专科学校</h1><small>胶州校区　·　3D 校园漫游</small><span class="qd-copy">© 2026 高加杨 · 天工开物</span><span class="qd-author">作者：高加杨 · 未经许可不得复制、转载或用于商业用途</span></div></header>
 <section class="pane" id="mode">
 <button id="labels" data-i="pin" title="显示或隐藏建筑名称" aria-label="建筑标注" aria-pressed="false"><span>地标</span></button>
 <button class="season" data-s="0" title="春季" aria-label="春季" aria-pressed="false"><span>春</span></button>
@@ -206,7 +206,7 @@ nav button{scroll-snap-align:center;min-width:max-content;padding:9px 11px}
 <section id="move" class="pane pad"><button id="sprint" data-k="ShiftLeft">加速</button><button data-k="KeyW" data-i="up" aria-label="前进"></button><div></div><button data-k="KeyA" data-i="left" aria-label="向左"></button><button data-k="KeyS" data-i="down" aria-label="后退"></button><button data-k="KeyD" data-i="right" aria-label="向右"></button></section>
 <section id="vert" class="pane pad"><button data-k="KeyE">升</button><button data-k="KeyQ">降</button></section>
 <dialog id="guide"><h2>漫游指南</h2><p><b>环绕查看</b>拖动旋转，滚轮或双指缩放，右键拖动或双指平移。点击底部地点可切换视角。</p><p><b>自由漫游</b>按 WASD 或方向键移动，拖动转向，E 升高，Q 下降，Shift 加速，Esc 退出。触屏可长按方向按钮。自由镜头可以穿过建筑。</p><p><b>自动导览</b>按顺序查看校园景点，拖动画面即可暂停。顶栏可切换春夏秋冬与日景、夕阳、夜晚：春季有樱花，秋季叶色金红，冬季屋顶地面覆雪、水面结冰、空中飘雪、树叶落光，夜晚窗户亮灯。顶栏「🎄圣诞」开关控制圣诞树、彩灯与加强飘雪，点🔔播放圣诞铃。</p><p><b>地点与房间</b>点放大镜或按 / 搜索。房号 LIB-102 仅作示例，定位到图书馆外景。新增点位及距离为示意，非实测，不能作为步行导航。可搜索“校园围栏”“露天看台”“实训楼正门”“屋顶球场”切换镜头。黄河路口整段为北门。中间道路为进校主通道，西侧是二期宿舍前的校名墙，东侧是岗亭和人行入口。可搜索“北门校名墙”和“北门俯视”。弘毅轩东侧为校内通道。建筑尺寸和门岗布局为示意。</p><small>据学校公开照片、校园图和卫星影像制作的非官方外景模型。楼高、部分立面和景观按图估算，未制作楼内房间。</small><button id="close">继续浏览</button></dialog>
-<div id="loading"><b>青岛幼儿师范高等专科学校</b><span>正在读取单文件</span><i role="progressbar" aria-label="已读取 HTML 字节" aria-valuemin="0"></i><output id="qdBytes"></output><small></small><button hidden>轻量画质</button><button class="again" hidden>重新载入</button><div class="qd-copy-load">© 2026 高加杨 · 天工开物</div></div>
+<div id="loading"><b>青岛幼儿师范高等专科学校</b><span>正在读取单文件</span><i role="progressbar" aria-label="已读取 HTML 字节" aria-valuemin="0"></i><output id="qdBytes"></output><small></small><button hidden>轻量画质</button><button class="again" hidden>重新载入</button><div class="qd-copy-load"><span>© 2026 高加杨 · 天工开物</span><span class="qd-author-load">作者：高加杨。本作品为个人原创，未经许可不得复制、转载或用于商业用途。</span></div></div>
 <script>
 // 插入在 #loading 之后，第一块数据之前。构建时回填每个检查点的 UTF-8 偏移。
 (()=>{
