@@ -6604,6 +6604,7 @@ let vehicles=FLEET.map((f,idx)=>{
     topPivot:made.topPivot||null,flames:made.flames||null,turret:made.turret||null,barrel:made.barrel||null,turretYaw:0,barrelPitch:0,doorT:0,topT:0,topOn:false,
     tx:x,tz:z,thd:f.hd,remote:false})});
 let triCount=0;vehGroup.traverse(m=>{if(m.geometry&&m.geometry.index)triCount+=m.geometry.index.count/3});
+vehGroup.traverse(m=>{if(m.isMesh)m.frustumCulled=true});
 /* 狂飙战车光圈已在模型内；DOM 牌子在 UI 层 */
 /* ---------- 人物 ---------- */
 let charLib=null;
@@ -7650,6 +7651,69 @@ function toggleRecord(){
   recBtn.textContent='⏹ 停止录像 0:00';return true}
 recBtn.onclick=()=>toggleRecord();
 $('vehBtns').appendChild(recBtn);
+/* ===== 互动元素 ===== */
+let npcLines=['同学你好！','今天雪景真好看','去图书馆自习吗？','小花猫跑校园玩了吗？',
+ '食堂二楼新开的窗口不错','下午有课，先走了','这坦克也太大了吧','无人机飞得真高！',
+ '圣诞快乐！','操场跑两圈去','老师刚夸了3D校园','召唤载具真方便'];
+let npcBubbleT={};
+function npcTalk(dt,camera){
+  for(let n of npcs){
+    let d=Math.hypot(n.x-me.x,n.z-me.z);
+    if(d<4.5&&me.mode==='walk'&&(!npcBubbleT[n.name]||performance.now()-npcBubbleT[n.name]>9000)){
+      npcBubbleT[n.name]=performance.now();
+      n.label.textContent=n.name+'：'+npcLines[Math.floor(Math.random()*npcLines.length)];
+      setTimeout(()=>n.label.textContent=n.name,4200)}}}
+let fireworks=[];
+function launchFirework(){
+  let cols=[[1,.35,.45],[.35,.85,1],[1,.8,.25],[.6,1,.55],[.85,.55,1]];
+  for(let k=0;k<3;k++){
+    let cx=me.x+(Math.random()-.5)*90,cz=me.z+(Math.random()-.5)*90,cy=42+Math.random()*22;
+    let col=cols[Math.floor(Math.random()*cols.length)],parts=[];
+    for(let i=0;i<70;i++){
+      let pb=new Builder();pb.ball(0,0,0,.14,col,2.4);
+      let m=pb.build(glowMat);m.position.set(cx,cy,cz);vehGroup.add(m);
+      let th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=7+Math.random()*7;
+      parts.push({m,x:cx,y:cy,z:cz,vx:Math.sin(ph)*Math.cos(th)*sp,
+        vy:Math.cos(ph)*sp,vz:Math.sin(ph)*Math.sin(th)*sp})}
+    fireworks.push({parts,t:-k*.45})}
+  return true}
+function updateFireworks(dt){
+  for(let i=fireworks.length-1;i>=0;i--){let f=fireworks[i];f.t+=dt;
+    if(f.t<0)continue;
+    for(let p of f.parts){p.vy-=4.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      p.m.position.set(p.x,p.y,p.z);p.m.visible=f.t<1.9}
+    if(f.t>2){for(let p of f.parts)vehGroup.remove(p.m);fireworks.splice(i,1)}}}
+let danceT=0;
+function npcDance(){danceT=6;return true}
+let balloons=[];
+function releaseBalloons(){
+  let cols=[[1,.4,.5],[.4,.8,1],[1,.85,.3],[.6,1,.6],[.9,.6,1],[1,.6,.3]];
+  for(let i=0;i<12;i++){
+    let b=new Builder();b.ball(0,0,0,.42,cols[i%cols.length],.35);
+    b.tube([0,-.4,0],[0,-1.15,0],.012,C.dark,0);
+    let m=b.build(vehMat);
+    let x=me.x+(Math.random()-.5)*6,z=me.z+(Math.random()-.5)*6;
+    m.position.set(x,1.6,z);vehGroup.add(m);
+    balloons.push({m,x,y:1.6,z,vy:.9+Math.random()*.7,ph:Math.random()*6.28,t:0})}
+  return true}
+function updateBalloons(dt,time){
+  for(let i=balloons.length-1;i>=0;i--){let b=balloons[i];b.t+=dt;
+    b.y+=b.vy*dt;b.x+=Math.sin(time+b.ph)*dt*.8;b.z-=dt*1.1;
+    b.m.position.set(b.x,b.y,b.z);
+    if(b.y>70||b.t>45){vehGroup.remove(b.m);balloons.splice(i,1)}}}
+let interactBtn=document.createElement('button');interactBtn.id='vehInteract';
+interactBtn.textContent='🎆 烟花 (K)';
+interactBtn.onclick=()=>launchFirework();
+$('vehBtns').appendChild(interactBtn);
+let danceBtn=document.createElement('button');danceBtn.id='vehDance';
+danceBtn.textContent='💃 NPC跳舞';
+danceBtn.onclick=()=>npcDance();
+$('vehBtns').appendChild(danceBtn);
+let balloonBtn=document.createElement('button');balloonBtn.id='vehBalloon';
+balloonBtn.textContent='🎈 放气球';
+balloonBtn.onclick=()=>releaseBalloons();
+$('vehBtns').appendChild(balloonBtn);
+
 /* ===== 界面显隐开关（默认收起不挡视角） ===== */
 let uiToggle=document.createElement('button');uiToggle.id='vehUiToggle';
 uiToggle.textContent='☰';uiToggle.title='显示/隐藏界面';
@@ -7728,6 +7792,7 @@ window.addEventListener('keydown',ev=>{
   if(ev.code==='KeyH'){toggleCraft(crafts[2]);ev.preventDefault()}
   if(ev.code==='KeyJ'){toggleCraft(crafts[3]);ev.preventDefault()}
   if(ev.code==='KeyL'){toggleRecord();ev.preventDefault()}
+  if(ev.code==='KeyK'){launchFirework();ev.preventDefault()}
   if(ev.code==='KeyV'){summonBtn.onclick();ev.preventDefault()}
   if(ev.code==='KeyX'){fireTank();ev.preventDefault()}
   if(ev.code==='KeyC'){toggleDroneCam();ev.preventDefault()}
@@ -7807,6 +7872,47 @@ function updateNpcs(dt,time,camera){
       placeLabel(n.label,n.x,2.15,n.z,camera);
     else n.label.style.display='none'}}
 
+
+/* ===== 遮挡剔除：建筑挡住的不渲染（每0.12秒算一次） ===== */
+let occT=0,occStats={hidden:0,total:0};
+function segHitsRect(x0,y0,x1,y1,r){
+  let dx=x1-x0,dy=y1-y0,t0=0,t1=1;
+  let p=[-dx,dx,-dy,dy],q=[x0-r[0],r[2]-x0,y0-r[1],r[3]-y0];
+  for(let i=0;i<4;i++){
+    if(Math.abs(p[i])<1e-9){if(q[i]<0)return false}
+    else{let t=q[i]/p[i];
+      if(p[i]<0){if(t>t1)return false;if(t>t0)t0=t}
+      else{if(t<t0)return false;if(t<t1)t1=t}}}
+  return t0<t1&&t0>.02&&t0<.92}
+function occludedByBuilding(camera,x,z,y){
+  if(y>20)return false;
+  let[cx,cy]=M2(camera.position.x,camera.position.z);
+  let[ox,oy]=M2(x,z);
+  if(Math.hypot(ox-cx,oy-cy)<34)return false; /* 近处不剔 */
+  for(let o of obstacles){
+    if(cx>o[0]&&cx<o[2]&&cy>o[1]&&cy<o[3])continue;
+    if(segHitsRect(cx,cy,ox,oy,o))return true}
+  return false}
+function updateOcclusion(dt,camera){
+  occT+=dt;if(occT<.12||!camera)return;occT=0;
+  let hidden=0,total=0;
+  for(let v of vehicles){total++;
+    let keep=me.veh===v;
+    let occ=!keep&&occludedByBuilding(camera,v.x,v.z,1.5);
+    v.group.visible=!occ;if(occ)hidden++}
+  for(let n of npcs){total++;
+    let occ=occludedByBuilding(camera,n.x,n.z,1.2);
+    n.avatar.root.visible=!occ;
+    n.label.style.visibility=occ?'hidden':'visible';
+    if(occ)hidden++}
+  for(let c of crafts){total++;
+    let keep=me.mode==='drone'&&c===activeCraft;
+    let occ=!keep&&occludedByBuilding(camera,c.state.x,c.state.z,c.state.y);
+    c.model.group.visible=!occ;
+    c.label.style.visibility=occ?'hidden':'visible';
+    if(occ)hidden++}
+  occStats={hidden,total}}
+
 function tick(dt,camera,orbit){
   vehTime.value+=dt;
   let time=vehTime.value;
@@ -7824,7 +7930,12 @@ function tick(dt,camera,orbit){
       for(let f of v.flames){f.visible=!!on;
         if(on)f.scale.set(1,1,.8+Math.random()*.7+Math.abs(v.speed)*.02)}}}
   lastCam=camera;
-  updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);updateBooms(dt);
+  updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);updateBooms(dt);updateOcclusion(dt,camera);
+  npcTalk(dt,camera);updateFireworks(dt);updateBalloons(dt,time);
+  if(danceT>0){danceT-=dt;for(let n of npcs){n.phase+=dt*9;
+    n.avatar.root.position.y=Math.abs(Math.sin(n.phase))*.22;
+    n.avatar.animate({dt,time,speed:2.2,phase:n.phase,wave:true,heading:n.heading})}}
+  else for(let n of npcs)n.avatar.root.position.y=0;
   if(me.mode==='drive'&&me.veh&&me.veh.kind==='tank'){let v=me.veh;
     if(keys.has('ArrowLeft'))v.turretYaw+=dt*.9;
     if(keys.has('ArrowRight'))v.turretYaw-=dt*.9;
