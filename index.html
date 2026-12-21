@@ -6529,10 +6529,10 @@ let me={on:false,joined:false,id:null,name:'',color:'#ff8c42',gender:'m',
 let remotes=new Map(); // id -> {name,color,gender,x,z,heading,speed,vehIdx,seat,avatar,label,tx,tz,thd}
 let keys=new Set(),joy={x:0,y:0},touchBtn={};
 let ws=null,wsState='off',lastPosSend=0,chatLog=[];
-let obstacles=[ /* [mx0,my0,mx1,my1] 建筑粗碰撞 */
- [782,418,862,508],[898,538,972,622],[588,408,692,492],[722,88,862,178],
- [905,218,1082,392],[218,388,352,502],[600,150,665,215],[355,240,420,305],
- [430,75,520,145],[1010,120,1120,210]];
+let obstacles=[ /* [mx0,my0,mx1,my1] 建筑碰撞（内收6格不压路，防卡路中间） */
+ [788,424,856,502],[904,544,966,616],[594,414,686,486],[728,94,856,172],
+ [911,224,1076,386],[224,394,346,496],[606,156,659,209],[361,246,414,299],
+ [436,81,514,139],[1016,126,1114,204]];
 function collide(x,z,r){
   let[mx,my]=M2(x,z);
   mx=Math.max(172,Math.min(1158,mx));my=Math.max(38,Math.min(688,my));
@@ -7338,13 +7338,13 @@ function tick(dt,camera,orbit){
       let steerMax=v.kind==='bike'?.75:v.kind==='ebike'?.65:.52;
       v.steer+=((-side*steerMax)-v.steer)*Math.min(1,dt*7);
       if(Math.abs(v.speed)>.05){
-        let turn=v.steer*Math.min(1,Math.abs(v.speed)/6)*1.55*(v.speed<0?-1:1);
+        let turn=v.steer*Math.max(.5,Math.min(1,Math.abs(v.speed)/6))*1.55*(v.speed<0?-1:1);
         v.heading+=turn*dt}
       v.x+=Math.sin(v.heading)*v.speed*dt;
       v.z+=Math.cos(v.heading)*v.speed*dt;
       let ox=v.x,oz=v.z;
-      [v.x,v.z]=collide(v.x,v.z,v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.6:.8);
-      if(me.hitWall)v.speed*=.25;
+      [v.x,v.z]=collide(v.x,v.z,v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.15:.65);
+      if(me.hitWall){v.speed*=.88;if(fwd>0&&v.speed<1.6)v.speed=1.6;if(fwd<0&&v.speed>-1.6)v.speed=-1.6}
       me.x=v.x;me.z=v.z;me.heading=v.heading;
       if(eng){let f=55+Math.abs(v.speed)*7+(nitro?60:0);
         eng.osc.frequency.value=f;eng.osc2.frequency.value=f*.5+2;
