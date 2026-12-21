@@ -6741,6 +6741,19 @@ ui.innerHTML=`
 #vehBtns button:nth-child(4)::after{animation-delay:2.1s}
 #vehBtns button:nth-child(5)::after{animation-delay:2.8s}
 #brand::after{animation-delay:1.1s}
+
+/* 界面收起：不挡视角 */
+body.uiHidden #vehBtns,body.uiHidden #brand,body.uiHidden #tools,
+body.uiHidden #qdTop,body.uiHidden #vehHud,body.uiHidden #vehSpeed,
+body.uiHidden #hint,body.uiHidden #compass{display:none!important}
+#vehUiToggle{position:fixed;right:14px;bottom:22px;z-index:60;width:52px;height:52px;
+  border-radius:50%;font-size:21px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,rgba(255,255,255,.36),rgba(255,255,255,.10) 50%,rgba(160,210,255,.16));
+  -webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 24px rgba(10,30,60,.35);
+  text-shadow:0 1px 6px rgba(0,40,80,.5)}
+#vehUiToggle:active{transform:scale(.92)}
 @media(max-width:700px){#vehHud{top:118px}#vehBtns{bottom:150px}#vehRegion{top:128px;font-size:18px}}
 </style>
 <div class="card" id="vehJoin">
@@ -7637,6 +7650,16 @@ function toggleRecord(){
   recBtn.textContent='⏹ 停止录像 0:00';return true}
 recBtn.onclick=()=>toggleRecord();
 $('vehBtns').appendChild(recBtn);
+/* ===== 界面显隐开关（默认收起不挡视角） ===== */
+let uiToggle=document.createElement('button');uiToggle.id='vehUiToggle';
+uiToggle.textContent='☰';uiToggle.title='显示/隐藏界面';
+document.body.classList.add('uiHidden');
+uiToggle.onclick=()=>{
+  let hidden=document.body.classList.toggle('uiHidden');
+  uiToggle.textContent=hidden?'☰':'✕';
+  if(hidden)summonPanel.style.display='none'};
+document.body.appendChild(uiToggle);
+
 
 summonPanel.querySelector('#vehSummonClose').onclick=()=>summonPanel.style.display='none';
 /* ===== 坦克开炮 ===== */
