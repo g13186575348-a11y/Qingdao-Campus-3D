@@ -8145,6 +8145,92 @@ function applyUe5(){
 let ue5Btn=document.createElement('button');ue5Btn.id='vehUe5';
 ue5Btn.onclick=()=>{ue5On=!ue5On;applyUe5()};
 $('vehBtns').appendChild(ue5Btn);
+/* ===== 地名标记 + 管理员系统（双密钥） ===== */
+let PLACE_PINS=[['北校门',540,57],['南校门',822,643],['图书馆',819,450],['中央广场',822,555],
+ ['大学生活动中心',330,305],['艺术演播中心',637,281],['400m综合运动场',1016,299],
+ ['室内体育馆',286,450],['跨路连廊',548,351],['景观湖',759,270],['教学楼',641,405],
+ ['学生餐厅',638,150],['学生公寓',812,157],['北停车场',679,60],['行政楼',934,574],['师范楼',992,500]];
+try{let saved=JSON.parse(localStorage.getItem('qdPins')||'null');
+  if(Array.isArray(saved)&&saved.length)PLACE_PINS=saved}catch(e){}
+let ADMIN_HASHES=['1b3ee44cd591ab947e53912d5b336d3abace6b52f0b5f3637d8938d4b21c392c',
+ '30d15bc5703ff346bbda9eaaf2afe15d7042e5ef511c1ceb282c2410f4b5364a'];
+let isAdmin=sessionStorage.getItem('qdAdmin')==='1';
+async function sha256hex(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let pinsOn=true,pinEls=[];
+function savePins(){try{localStorage.setItem('qdPins',JSON.stringify(PLACE_PINS))}catch(e){}}
+function buildPins(){
+  pinEls.forEach(e=>e.remove());pinEls=[];
+  PLACE_PINS.forEach((p,i)=>{
+    let d=document.createElement('div');d.className='vehName';d.textContent='📍'+p[0];
+    d.style.cssText+=';cursor:pointer;pointer-events:auto;font-size:12px';
+    d.title=isAdmin?'管理员：点击改名/删除，拖动挪位':'点击前往'+p[0];
+    d.onclick=async()=>{
+      if(!isAdmin){me.x=(p[1]-640)*.8;me.z=(p[2]-360)*.8+14;me.y=groundY(me.x,me.z);
+        toast('📍 已到达 '+p[0]);return}
+      let name=prompt('修改地名（清空=删除该标记）',p[0]);
+      if(name===null)return;
+      if(name.trim()===''){PLACE_PINS.splice(i,1)}else p[0]=name.trim();
+      savePins();buildPins();toast('✅ 地名标记已保存')};
+    if(isAdmin){
+      d.onpointerdown=e=>{let sx=e.clientX,sy=e.clientY,moved=false;
+        let mv=ev=>{if(Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)>6)moved=true};
+        let up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
+          if(moved){p[1]+=Math.round((ev.clientX-sx)/2);p[2]+=Math.round((ev.clientY-sy)/2);
+            savePins();toast('📍 '+p[0]+' 已挪位并保存')}};
+        addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
+    document.body.appendChild(d);pinEls.push(d)})}
+buildPins();
+let pinsBtn=document.createElement('button');pinsBtn.id='vehPins';
+pinsBtn.textContent='📍 地名标记·开';
+pinsBtn.onclick=()=>{pinsOn=!pinsOn;
+  pinsBtn.textContent=pinsOn?'📍 地名标记·开':'📍 地名标记·关';
+  if(!pinsOn)pinEls.forEach(e=>e.style.display='none')};
+$('vehBtns').appendChild(pinsBtn);
+let adminBtn=document.createElement('button');adminBtn.id='vehAdmin';
+function adminLabel(){adminBtn.textContent=isAdmin?'🛡️ 管理员·已解锁':'🛡️ 管理员登录'}
+adminLabel();
+adminBtn.onclick=async()=>{
+  if(isAdmin){
+    let act=prompt('管理员操作：输入 add 新增标记 / reset 恢复默认地名 / logout 退出','add');
+    if(act==='logout'){isAdmin=false;sessionStorage.removeItem('qdAdmin');adminLabel();buildPins();toast('已退出管理员')}
+    else if(act==='reset'){localStorage.removeItem('qdPins');location.reload()}
+    else if(act==='add'){let name=prompt('新标记名称');if(!name)return;
+      let pm=M2(me.x,me.z);PLACE_PINS.push([name.trim(),Math.round(pm[0]),Math.round(pm[1])]);
+      savePins();buildPins();toast('📍 已在当前位置新增 '+name)}
+    return}
+  let key=prompt('输入管理员密钥');
+  if(!key)return;
+  let h=await sha256hex(key.trim());
+  if(ADMIN_HASHES.includes(h)){isAdmin=true;sessionStorage.setItem('qdAdmin','1');
+    adminLabel();buildPins();toast('🛡️ 管理员已解锁：可改地名/挪位/新增')}
+  else toast('❌ 密钥不对')};
+$('vehBtns').appendChild(adminBtn);
+function projectToScreen(x,y,z){
+  try{let cam=lastCam;cam.updateMatrixWorld();
+    let m=cam.matrixWorldInverse.elements,pr=cam.projectionMatrix.elements;
+    let vx=m[0]*x+m[4]*y+m[8]*z+m[12],vy=m[1]*x+m[5]*y+m[9]*z+m[13],
+        vz=m[2]*x+m[6]*y+m[10]*z+m[14],vw=m[3]*x+m[7]*y+m[11]*z+m[15];
+    let cx=pr[0]*vx+pr[4]*vy+pr[8]*vz+pr[12]*vw,
+        cy=pr[1]*vx+pr[5]*vy+pr[9]*vz+pr[13]*vw,
+        cw=pr[3]*vx+pr[7]*vy+pr[11]*vz+pr[15]*vw;
+    if(cw<=0)return null;
+    let nx=cx/cw,ny=cy/cw;
+    if(nx<-1.05||nx>1.05||ny<-1.05||ny>1.05)return null;
+    return [(nx*.5+.5)*innerWidth,(-ny*.5+.5)*innerHeight];
+  }catch(e){return null}}
+function updatePins(){
+  if(!pinsOn||!lastCam)return;
+  let pm=M2(me.x,me.z);
+  PLACE_PINS.forEach((p,i)=>{
+    let el=pinEls[i];if(!el)return;
+    let dist=Math.hypot(p[1]-pm[0],p[2]-pm[1]);
+    if(dist>330){el.style.display='none';return}
+    let v=projectToScreen((p[1]-640)*.8,26,(p[2]-360)*.8);
+    if(!v){el.style.display='none';return}
+    el.style.display='block';el.style.left=v[0]+'px';el.style.top=v[1]+'px';
+    el.style.opacity=dist>240?.55:1})}
+
 applyUe5();setTimeout(applyUe5,1500);setTimeout(applyUe5,4000);
 
 
@@ -8212,7 +8298,7 @@ function updateGta(dt){
   else{ctx.fillStyle='#bfe3c0';ctx.fillRect(0,0,W,H);
     for(let o of obstacles){ctx.fillStyle='rgba(120,140,160,.88)';
       ctx.fillRect(px(o[0]),py(o[1]),(o[2]-o[0])*scale,(o[3]-o[1])*scale)}}
-  if(gtaMapBig){ctx.fillStyle='#234';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  if(gtaMapBig){for(let p of PLACE_PINS){let X=px(p[1]),Y=py(p[2]);if(X>8&&X<W-8&&Y>8&&Y<H-8){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(X,Y,3.4,0,7);ctx.fill();ctx.fillStyle='#123a52';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(p[0],X,Y-6)}}ctx.fillStyle='#234';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
     let names=[['图书馆',822,463],['教学楼',640,450],['学生公寓',792,133],['田径场',993,305],
       ['南校门',822,662],['北校门',822,52],['中央广场',822,565],['实训楼',285,445],['餐厅',632,182]];
     for(let n of names)ctx.fillText(n[0],px(n[1]),py(n[2]))}
@@ -8453,7 +8539,7 @@ function tick(dt,camera,orbit){
         if(on)f.scale.set(1,1,.8+Math.random()*.7+Math.abs(v.speed)*.02)}}}
   lastCam=camera;
   updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);updateBooms(dt);updateOcclusion(dt,camera);
-  npcTalk(dt,camera);updateFireworks(dt);updateBalloons(dt,time);updateGta(dt);
+  npcTalk(dt,camera);updateFireworks(dt);updateBalloons(dt,time);updateGta(dt);updatePins();
   if(danceT>0){danceT-=dt;for(let n of npcs){n.phase+=dt*9;
     n.avatar.root.position.y=Math.abs(Math.sin(n.phase))*.22;
     n.avatar.animate({dt,time,speed:2.2,phase:n.phase,wave:true,heading:n.heading})}}
