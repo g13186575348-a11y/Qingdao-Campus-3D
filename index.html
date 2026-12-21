@@ -7713,6 +7713,40 @@ let balloonBtn=document.createElement('button');balloonBtn.id='vehBalloon';
 balloonBtn.textContent='🎈 放气球';
 balloonBtn.onclick=()=>releaseBalloons();
 $('vehBtns').appendChild(balloonBtn);
+/* ===== 快捷键介绍页 ===== */
+let keysPanel=document.createElement('div');keysPanel.id='vehKeys';
+keysPanel.style.cssText='position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(8,20,36,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:"PingFang SC","Microsoft YaHei",sans-serif';
+let KEY_GROUPS=[
+ ['🚶 步行',[['W A S D','移动'],['Shift','加速跑'],['鼠标拖动','转视角'],['滚轮','缩放视角'],['E','上车 / 下车']]],
+ ['🚗 驾驶',[['W / S','油门 / 刹车倒车'],['A / D','转向'],['Shift','氮气加速'],['空格','手刹'],['C','切换视角'],['E','下车']]],
+ ['🛸 飞行',[['F','小无人机'],['G','运载无人机'],['H','直升机'],['J','穿越机'],['W A S D','前后左右飞'],['E / Q','上升 / 下降'],['← →','转向'],['R / T','摄像头抬头 / 低头'],['C','第一人称 / 跟随'],['Shift','加速飞']]],
+ ['💥 大坦克',[['← →','转炮塔'],['↑ ↓','炮口俯仰'],['X','开炮（涨通缉星）']]],
+ ['✨ 功能',[['V','召唤载具'],['L','录像开始 / 停止'],['K','放烟花'],['M','小地图显示 / 隐藏'],['?','快捷键介绍'],['右下 ☰','界面展开 / 收起']]],
+ ['🎮 互动（展开界面点按钮）',[['💃 NPC跳舞','全员蹦迪'],['🎈 放气球','12个气球升空'],['走近NPC','自动搭话'],['点小地图','展开真实校园地图']]]];
+keysPanel.innerHTML='<div style="width:min(680px,92vw);max-height:88vh;overflow:auto;border-radius:24px;padding:22px 24px;color:#fff;'
+ +'background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.10) 50%,rgba(150,205,255,.16));'
+ +'-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);'
+ +'border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 48px rgba(10,30,60,.4);text-shadow:0 1px 6px rgba(0,40,80,.45)">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
+ +'<b style="font-size:21px">⌨️ 快捷键介绍</b>'
+ +'<span id="vehKeysClose" style="cursor:pointer;font-size:20px;padding:4px 10px">✕</span></div>'
+ +'<div style="opacity:.85;font-size:13px;margin-bottom:14px">青岛胶州校区 3D · © 2026 高加杨 · 天工开物</div>'
+ +KEY_GROUPS.map(g=>'<div style="margin-bottom:14px"><b style="font-size:16px">'+g[0]+'</b>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:7px">'
+   +g[1].map(k=>'<div style="display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:11px;padding:7px 11px;font-size:14px">'
+     +'<b style="white-space:nowrap">'+k[0]+'</b><span style="opacity:.92;text-align:right">'+k[1]+'</span></div>').join('')
+   +'</div></div>').join('')
+ +'</div>';
+document.body.appendChild(keysPanel);
+function toggleKeys(show){
+  keysPanel.style.display=(show===undefined?keysPanel.style.display!=='flex':show)?'flex':'none'}
+keysPanel.querySelector('#vehKeysClose').onclick=()=>toggleKeys(false);
+keysPanel.onclick=e=>{if(e.target===keysPanel)toggleKeys(false)};
+let keysBtn=document.createElement('button');keysBtn.id='vehKeysBtn';
+keysBtn.textContent='⌨️ 快捷键 (?)';
+keysBtn.onclick=()=>toggleKeys(true);
+$('vehBtns').appendChild(keysBtn);
+
 /* ===== GTA式HUD：小地图雷达/通缉星/现金/任务 ===== */
 let gtaHud=document.createElement('div');gtaHud.id='gtaHud';
 gtaHud.style.cssText='position:fixed;left:12px;bottom:16px;z-index:55;pointer-events:auto;cursor:pointer;opacity:.92;font-family:"PingFang SC","Microsoft YaHei",sans-serif';
@@ -7875,6 +7909,8 @@ window.addEventListener('keydown',ev=>{
   if(ev.code==='KeyJ'){toggleCraft(crafts[3]);ev.preventDefault()}
   if(ev.code==='KeyL'){toggleRecord();ev.preventDefault()}
   if(ev.code==='KeyK'){launchFirework();ev.preventDefault()}
+  if(ev.code==='Slash'||ev.code==='F1'){toggleKeys();ev.preventDefault()}
+  if(ev.code==='Escape')toggleKeys(false);
   if(ev.code==='KeyM'){let gh=document.getElementById('gtaHud');
     if(gh)gh.style.display=gh.style.display==='none'?'block':'none';ev.preventDefault()}
   if(ev.code==='KeyV'){summonBtn.onclick();ev.preventDefault()}
