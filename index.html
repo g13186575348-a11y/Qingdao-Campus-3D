@@ -7169,6 +7169,10 @@ function send(){}
 function myS(){return me.mode==='drive'?me.veh.idx:-1}
 /* ---------- 上下车 ---------- */
 function nearestVehicle(){
+  let sv=window.__lastSummonVeh;
+  if(sv&&me.mode==='walk'){let d=Math.hypot(sv.x-me.x,sv.z-me.z);
+    if(d<(sv.kind==='bus'?11:7.5)*((innerWidth<640||'ontouchstart'in window)?1.7:1))
+      return{veh:sv,dist:d}}
   let best=null,bd=1e9;
   for(let v of vehicles){let d=Math.hypot(v.x-me.x,v.z-me.z);
     if(d<bd){bd=d;best=v}}
@@ -7259,13 +7263,13 @@ function startCampus(name,gender,color){
     me.avatarGender=me.gender;me.avatarColor=me.color}
   me.on=true;window.__vehOn=true;
   $('vehJoin').style.display='none';
-  $('vehBtns').style.display='flex';
+  $('vehBtns').style.display='flex';$('vehEnter').style.display='block';
   if('ontouchstart' in window)$('vehJoy').style.display='block';
   hud()}
 $('vehGo').onclick=()=>startCampus($('vehName').value.trim()||'游客');
 $('vehLook').onclick=()=>{$('vehJoin').style.display='none';
   let b=document.createElement('button');b.textContent='🚗 开车';
-  b.style.cssText='position:fixed;right:14px;bottom:96px;z-index:41;height:48px;padding:0 20px;border-radius:24px;border:0;background:linear-gradient(135deg,#7b3ff2,#ff5e7a);color:#fff;font-size:16px;font-weight:700;cursor:pointer';
+  b.style.cssText='position:fixed;right:14px;bottom:96px;z-index:80;height:48px;padding:0 20px;border-radius:24px;border:0;background:linear-gradient(135deg,#7b3ff2,#ff5e7a);color:#fff;font-size:16px;font-weight:700;cursor:pointer';
   b.onclick=()=>{b.remove();$('vehJoin').style.display='block'};
   document.body.appendChild(b)};
 
@@ -8032,25 +8036,52 @@ $('vehBtns').append(droneBtn,cargoBtn,heliBtn,fpvBtn,droneUpBtn,droneDownBtn,gim
 let toDroneBtn=document.createElement('button');toDroneBtn.id='vehToDrone';
 toDroneBtn.textContent='🧍 传送到无人机旁 (B)';toDroneBtn.onclick=()=>teleportToDrone();
 $('vehBtns').appendChild(toDroneBtn);
-document.body.appendChild($('vehEnter')); /* 逃出按钮列玻璃滤镜的 fixed 包含块与裁切 */
+document.body.appendChild($('vehEnter'));$('vehEnter').style.display='none'; /* 逃出按钮列玻璃滤镜的 fixed 包含块与裁切；未进房不显示，免得盖住开车入口 */
 /* ===== 召唤载具 ===== */
 let summonPanel=document.createElement('div');summonPanel.id='vehSummon';
 summonPanel.style.cssText='position:absolute;right:12px;bottom:96px;width:min(300px,86vw);max-height:62vh;overflow:auto;background:rgba(14,24,36,.94);border:1px solid #ffffff33;border-radius:18px;padding:12px;display:none;pointer-events:auto;z-index:45';
 summonPanel.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;margin:2px 4px 10px">召唤载具 <span style="float:right;cursor:pointer" id="vehSummonClose">✕</span></div><div id="vehSummonList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>';
 ui.appendChild(summonPanel);
-function summonTo(x,z,heading){
-  let px=me.x+Math.sin(me.heading)*8,pz=me.z+Math.cos(me.heading)*8;
-  [px,pz]=collide(px,pz,1.2);return[px,pz,me.heading]}
+let lastSummon=null; /* 上一辆召唤载具：新召唤先送它回原位，防叠放模型错位 */
+function clearLastSummon(){
+  if(!lastSummon)return;let o=lastSummon;
+  if(o.veh&&o.veh.driver!=='me'&&!o.veh.passenger){let v=o.veh;
+    v.x=o.x;v.z=o.z;v.heading=o.heading;v.speed=0;
+    v.group.position.set(o.x,0,o.z);v.group.rotation.y=o.heading}
+  if(o.craft){let st=o.craft.state;
+    if(!(me.mode==='drone'&&activeCraft===o.craft)){
+      st.x=o.x;st.z=o.z;st.y=st.cfg.groundY;st.heading=o.heading;
+      st.vx=st.vz=st.vy=0;st.landing=false;st.takingOff=false;
+      o.craft.model.group.position.set(o.x,st.y,o.z);
+      o.craft.model.group.rotation.set(0,o.heading,0)}}
+  lastSummon=null;window.__lastSummonVeh=null}
+function summonTo(clearR){
+  /* 人物前方 5 米（上车半径 7.5 内）；落点与已有车辆太近就横向错开 */
+  let fx=Math.sin(me.heading),fz=Math.cos(me.heading);
+  for(let lat of [0,7,-7,14,-14,21,-21]){
+    let px=me.x+fx*5+fz*lat,pz=me.z+fz*5-fx*lat;
+    [px,pz]=collide(px,pz,1.2);
+    let ok=true;
+    for(let v of vehicles){if(Math.hypot(v.x-px,v.z-pz)<Math.max(clearR||6,v.kind==='bus'?9:6)){ok=false;break}}
+    if(ok)return[px,pz,me.heading]}
+  let px=me.x+fx*5,pz=me.z+fz*5;[px,pz]=collide(px,pz,1.2);
+  return[px,pz,me.heading]}
 function summonVehicle(v){
   if(me.mode==='drive')exitVehicle();
   if(me.mode!=='walk')return false;
-  let[px,pz,hd]=summonTo();v.x=px;v.z=pz;v.heading=hd;v.speed=0;
+  if(!lastSummon||lastSummon.veh!==v)clearLastSummon();
+  if(!lastSummon)lastSummon={veh:v,x:v.x,z:v.z,heading:v.heading};
+  let[px,pz,hd]=summonTo(v.kind==='bus'?9:6);v.x=px;v.z=pz;v.heading=hd;v.speed=0;
   v.group.position.set(px,0,pz);v.group.rotation.y=hd;
+  window.__lastSummonVeh=v;
   summonPanel.style.display='none';return true}
 function summonCraft(c){
   if(me.mode==='drive')exitVehicle();
   if(me.mode!=='walk')return false;
-  let[px,pz,hd]=summonTo();let st=c.state;
+  if(!lastSummon||lastSummon.craft!==c)clearLastSummon();
+  let st=c.state;
+  if(!lastSummon)lastSummon={craft:c,x:st.x,z:st.z,heading:st.heading};
+  let[px,pz,hd]=summonTo(6);
   st.x=px;st.z=pz;st.y=st.cfg.groundY;st.heading=hd;st.vx=st.vz=st.vy=0;
   st.pitch=0;st.roll=0;st.landing=false;st.takingOff=false;
   c.model.group.position.set(px,st.y,pz);c.model.group.rotation.set(0,hd,0);
@@ -8758,7 +8789,7 @@ function tick(dt,camera,orbit){
   else if(me.mode==='drone'){pr.style.display='block';
     pr.textContent=drone.landing?drone.icon+' 降落中…':'WASD 移动 · E升/Q降 · ←→转向 · R/T摄像头 · C相机 · F/G/H降落'}
   else{pr.style.display='none';$('vehEnter').textContent='下车 (E)'}
-  $('vehEnter').style.display=me.mode==='drone'?'none':'block';
+  $('vehEnter').style.display=(me.on&&me.mode!=='drone')?'block':'none';
   droneBtn.textContent=me.mode==='drone'&&activeCraft===crafts[0]?'🛸 降落 (F)':'🛸 无人机 (F)';
   cargoBtn.textContent=me.mode==='drone'&&activeCraft===crafts[1]?'📦 降落 (G)':'📦 运载无人机 (G)';
   heliBtn.textContent=me.mode==='drone'&&activeCraft===crafts[2]?'🚁 降落 (H)':'🚁 直升机 (H)';
