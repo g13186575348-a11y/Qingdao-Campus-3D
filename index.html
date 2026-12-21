@@ -7713,6 +7713,65 @@ let balloonBtn=document.createElement('button');balloonBtn.id='vehBalloon';
 balloonBtn.textContent='🎈 放气球';
 balloonBtn.onclick=()=>releaseBalloons();
 $('vehBtns').appendChild(balloonBtn);
+/* ===== GTA式HUD：小地图雷达/通缉星/现金/任务 ===== */
+let gtaHud=document.createElement('div');gtaHud.id='gtaHud';
+gtaHud.style.cssText='position:fixed;left:14px;bottom:18px;z-index:55;pointer-events:none;font-family:"PingFang SC","Microsoft YaHei",sans-serif';
+gtaHud.innerHTML='<canvas id="gtaMap" width="150" height="150" style="border-radius:50%;border:2px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 28px rgba(10,30,60,.4);background:rgba(16,34,28,.72)"></canvas>'
+ +'<div id="gtaStars" style="position:absolute;left:2px;top:-34px;font-size:21px;letter-spacing:3px;text-shadow:0 2px 8px #0009"></div>'
+ +'<div id="gtaCash" style="position:absolute;left:4px;top:-62px;color:#7dff9a;font-size:19px;font-weight:800;text-shadow:0 2px 8px #000a"></div>';
+document.body.appendChild(gtaHud);
+let gta={wanted:0,cash:1280,mission:0,missionT:0,mapT:0,distAcc:0,lastX:0,lastZ:0};
+let GTA_MISSIONS=[
+ ['去图书馆门口',822,470,200],['去田径场',990,305,300],['去南校门',822,655,200],
+ ['去北停车场',760,70,350],['去学生公寓',790,135,300],['回中央广场',822,565,200]];
+let gtaToast=document.createElement('div');
+gtaToast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:56;pointer-events:none;color:#fff;font-size:17px;font-weight:700;padding:10px 22px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.09));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 28px rgba(10,30,60,.35);text-shadow:0 1px 6px rgba(0,40,80,.5);display:none;white-space:nowrap';
+document.body.appendChild(gtaToast);
+function gtaSay(t){gtaToast.textContent=t;gtaToast.style.display='block';
+  clearTimeout(gtaSay._t);gtaSay._t=setTimeout(()=>gtaToast.style.display='none',4200)}
+function updateGta(dt){
+  gta.mapT+=dt;
+  /* 通缉衰减 */
+  if(gta.wanted>0){gta.wanted=Math.max(0,gta.wanted-dt*.012)}
+  /* 驾驶里程赚钱 */
+  let moved=Math.hypot(me.x-gta.lastX,me.z-gta.lastZ);
+  if(me.mode==='drive'&&moved<3){gta.distAcc+=moved;
+    if(gta.distAcc>100){gta.distAcc=0;gta.cash+=25}}
+  gta.lastX=me.x;gta.lastZ=me.z;
+  /* 任务 */
+  let ms=GTA_MISSIONS[gta.mission%GTA_MISSIONS.length];
+  let tw=W2(ms[1],ms[2],0);
+  if(Math.hypot(me.x-tw[0],me.z-tw[2])<14){
+    gta.cash+=ms[3];gtaSay('任务完成 +$'+ms[3]+' · 下一站：'+GTA_MISSIONS[(gta.mission+1)%GTA_MISSIONS.length][0]);
+    gta.mission++}
+  if(gta.mapT<.15)return;gta.mapT=0;
+  document.getElementById('gtaStars').textContent=
+    '★'.repeat(Math.ceil(gta.wanted))+'☆'.repeat(5-Math.ceil(gta.wanted));
+  document.getElementById('gtaStars').style.color=gta.wanted>0?'#ffd94d':'rgba(255,255,255,.35)';
+  document.getElementById('gtaCash').textContent='$'+gta.cash.toLocaleString();
+  let cv=document.getElementById('gtaMap'),ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,150,150);
+  ctx.save();ctx.beginPath();ctx.arc(75,75,74,0,6.29);ctx.clip();
+  ctx.fillStyle='rgba(24,52,40,.85)';ctx.fillRect(0,0,150,150);
+  let scale=.55,pm=M2(me.x,me.z);
+  let dot=(x,z,col,r)=>{let m=M2(x,z);
+    let dx=(m[0]-pm[0])*scale,dy=(m[1]-pm[1])*scale;
+    if(Math.hypot(dx,dy)>70)return;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(75+dx,75+dy,r,0,6.29);ctx.fill()};
+  for(let o of obstacles){ctx.fillStyle='rgba(210,220,230,.5)';
+    ctx.fillRect(75+(o[0]-pm[0])*scale,75+(o[1]-pm[1])*scale,(o[2]-o[0])*scale,(o[3]-o[1])*scale)}
+  for(let v of vehicles)dot(v.x,v.z,'#ffd94d',2.2);
+  for(let n of npcs)dot(n.x,n.z,'#7dd7ff',2);
+  for(let c of crafts)dot(c.state.x,c.state.z,'#ff8ce0',2.6);
+  dot(tw[0],tw[2],'#7dff9a',4.5);
+  /* 玩家箭头 */
+  ctx.translate(75,75);ctx.rotate(Math.atan2(Math.sin(me.heading),-Math.cos(me.heading))+Math.PI);
+  ctx.fillStyle='#fff';ctx.beginPath();
+  ctx.moveTo(0,-8);ctx.lineTo(5.5,6);ctx.lineTo(0,3);ctx.lineTo(-5.5,6);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('N',70,16)}
+setTimeout(()=>gtaSay('任务：'+GTA_MISSIONS[0][0]+'（小地图绿点）'),2500);
+
 
 /* ===== 界面显隐开关（默认收起不挡视角） ===== */
 let uiToggle=document.createElement('button');uiToggle.id='vehUiToggle';
@@ -7768,7 +7827,8 @@ function fireTank(){
   let m=b.build(glowMat);m.position.set(mx,my,mz);vehGroup.add(m);
   shells.push({m,x:mx,y:my,z:mz,vx:Math.sin(ty)*46*Math.cos(pitch),
     vz:Math.cos(ty)*46*Math.cos(pitch),vy:Math.sin(pitch)*46,life:0});
-  v.speed-=Math.sign(v.speed||1)*.4;return true}
+  v.speed-=Math.sign(v.speed||1)*.4;
+  if(typeof gta!=='undefined'){gta.wanted=Math.min(5,gta.wanted+1);gtaSay('通缉等级 '+'★'.repeat(Math.ceil(gta.wanted)))}return true}
 function updateShells(dt){
   for(let i=shells.length-1;i>=0;i--){let s=shells[i];s.life+=dt;
     s.vy-=9.8*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
@@ -7931,7 +7991,7 @@ function tick(dt,camera,orbit){
         if(on)f.scale.set(1,1,.8+Math.random()*.7+Math.abs(v.speed)*.02)}}}
   lastCam=camera;
   updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);updateBooms(dt);updateOcclusion(dt,camera);
-  npcTalk(dt,camera);updateFireworks(dt);updateBalloons(dt,time);
+  npcTalk(dt,camera);updateFireworks(dt);updateBalloons(dt,time);updateGta(dt);
   if(danceT>0){danceT-=dt;for(let n of npcs){n.phase+=dt*9;
     n.avatar.root.position.y=Math.abs(Math.sin(n.phase))*.22;
     n.avatar.animate({dt,time,speed:2.2,phase:n.phase,wave:true,heading:n.heading})}}
