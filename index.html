@@ -8102,21 +8102,49 @@ function toggleRecord(){
   let cv=document.querySelector('canvas');
   if(!cv||!cv.captureStream||typeof MediaRecorder==='undefined'){
     recBtn.textContent='⏺ 此浏览器不支持录像';return false}
-  /* 竖屏窄画幅：离屏 720×1280（9:16）中心裁切当前画面（无人机模式即无人机视角） */
+  /* 竖屏窄画幅：离屏 720×1280（9:16）中心裁切当前画面（无人机模式即无人机视角）。
+   * 天空是 canvas 的 CSS 渐变（WebGL alpha 透明），录制须先垫同款渐变否则天空黑；
+   * 渲染帧进缓存画布，录制画布 30fps 定时重绘缓存供帧——静止/低帧时编码器也有帧，
+   * 不再吐 0 字节 MP4。 */
   let recCv=document.createElement('canvas');recCv.width=720;recCv.height=1280;
   let recCtx=recCv.getContext('2d');
+  let recCache=document.createElement('canvas');recCache.width=720;recCache.height=1280;
+  let recCacheCtx=recCache.getContext('2d');
+  let recRenderer=window.__qd&&window.__qd.renderer,recOrigRender=null;
+  if(recRenderer&&recRenderer.domElement)cv=recRenderer.domElement;
+  let recSkyKey='',recSkyGrad=null;
+  let recSky=()=>{
+    let bg=(cv.style&&cv.style.background)||'';
+    if(bg===recSkyKey&&recSkyGrad)return recSkyGrad;
+    recSkyKey=bg;
+    let seg=bg.split('linear-gradient').pop()||'';
+    let stops=[...seg.matchAll(/rgba?\([^)]+\)\s*(\d+(?:\.\d+)?%)?/g)];
+    let g=recCacheCtx.createLinearGradient(0,0,0,1280);
+    if(stops.length>=2)stops.forEach((m,i)=>{
+      let pos=m[1]?parseFloat(m[1])/100:i/(stops.length-1);
+      try{g.addColorStop(Math.min(1,Math.max(0,pos)),m[0].replace(/\s*\d+(?:\.\d+)?%$/,''))}catch(e){}});
+    else{g.addColorStop(0,'#9fc6e4');g.addColorStop(1,'#eef3f6')}
+    recSkyGrad=g;return g};
+  let recHasFrame=false,recLastDraw=0;
   /* WebGL 无 preserveDrawingBuffer：必须在 render 同任务内 drawImage，否则黑帧 */
   let drawRec=()=>{
+    let now=performance.now();
+    if(recHasFrame&&now-recLastDraw<30)return; /* 录制 30fps，渲染更快也不多画 */
+    recLastDraw=now;
+    recCacheCtx.fillStyle=recSky();recCacheCtx.fillRect(0,0,720,1280);
     let sw=cv.height*9/16,sx=(cv.width-sw)/2;
     if(sw>cv.width){sw=cv.width;sx=0}
     let sh=sw*16/9,sy=(cv.height-sh)/2;
-    recCtx.drawImage(cv,sx,sy,sw,sh,0,0,720,1280)};
-  let recRenderer=window.__qd&&window.__qd.renderer,recOrigRender=null;
-  if(recRenderer&&recRenderer.domElement)cv=recRenderer.domElement;
+    recCacheCtx.drawImage(cv,sx,sy,sw,sh,0,0,720,1280);
+    recHasFrame=true};
   if(recRenderer&&recRenderer.render){
     recOrigRender=recRenderer.render.bind(recRenderer);
-    recRenderer.render=(sc,cam)=>{let r=recOrigRender(sc,cam);try{drawRec()}catch(e){}return r}}
-  window.__recCanvas=recCv;
+    recRenderer.render=(sc,cam)=>{let r=recOrigRender(sc,cam);try{drawRec()}catch(e){}return r}
+    try{recRenderer.render(window.__qd.scene,window.__qd.camera)}catch(e){} /* 先抓一帧，静止画面也有内容 */}
+  if(recHasFrame)recCtx.drawImage(recCache,0,0);
+  window.__recCanvas=recCv;window.__recCache=recCache;window.__recFeedCount=0;
+  let recFeedTimer=setInterval(()=>{
+    if(recHasFrame){recCtx.drawImage(recCache,0,0);window.__recFeedCount++}},33);
   let stream=recCv.captureStream(30);
   let mime=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4',
             'video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
@@ -8126,9 +8154,12 @@ function toggleRecord(){
   recChunks=[];
   mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
   mediaRec.onstop=()=>{
-    clearInterval(recTimer);if(recOrigRender)recRenderer.render=recOrigRender;
+    clearInterval(recTimer);clearInterval(recFeedTimer);
+    if(recOrigRender)recRenderer.render=recOrigRender;
+    try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
     let type=mediaRec.mimeType||'video/webm';
     let blob=new Blob(recChunks,{type});
+    if(!blob.size){recBtn.textContent='⏺ 录像失败（无数据）· 点此重试 (L)';mediaRec=null;return}
     let a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
     a.download='青幼3D录像-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+(type.includes('mp4')?'.mp4':'.webm');
