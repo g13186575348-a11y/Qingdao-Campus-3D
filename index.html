@@ -6570,6 +6570,7 @@ function makeTank(){
   barrel.add(bb.build(vehMat));
   barrel.position.set(0,.48,.95);turret.add(barrel);
   turret.position.set(0,1.22,-.25);g.add(turret);
+  g.scale.setScalar(1.8); /* 大坦克 */
   return{group:g,wheels:[],turret,barrel}}
 /* ---------- 车队 ---------- */
 let vehGroup=new ci;e.add(vehGroup);
@@ -6588,7 +6589,7 @@ let FLEET=[
  {id:'bus1',kind:'bus',name:'校园大巴',mx:728,my:64,hd:0,max:13,acc:4.5},
  {id:'fork1',kind:'forklift',name:'铲车',mx:382,my:502,hd:Math.PI/2,max:8,acc:4},
  {id:'sweep1',kind:'sweeper',name:'扫地车',mx:742,my:632,hd:-Math.PI/2,max:9,acc:4.5},
- {id:'tank1',kind:'tank',name:'坦克',mx:762,my:562,hd:Math.PI,max:11,acc:5},
+ {id:'tank1',kind:'tank',name:'大坦克',mx:758,my:578,hd:Math.PI,max:11,acc:5},
 ];
 for(let i=0;i<8;i++)FLEET.push({id:'bk'+i,kind:'bike',name:'共享单车',mx:844+i*3.4,my:632,hd:Math.PI,max:7,acc:3.2,col:i%2?C.yellow:C.blue});
 let vehicles=FLEET.map((f,idx)=>{
@@ -7576,10 +7577,42 @@ $('vehBtns').appendChild(recBtn);
 summonPanel.querySelector('#vehSummonClose').onclick=()=>summonPanel.style.display='none';
 /* ===== 坦克开炮 ===== */
 let shells=[];
+let booms=[];
+function explode(x,y,z){
+  let fb=new Builder();fb.ball(0,0,0,1,[1,.55,.12],2.6);
+  let flash=fb.build(glowMat);flash.position.set(x,Math.max(.6,y),z);
+  flash.scale.setScalar(.4);vehGroup.add(flash);
+  let parts=[];
+  for(let i=0;i<42;i++){
+    let pb=new Builder();
+    let hot=i%3===0;
+    pb.ball(0,0,0,hot?.13:.09,hot?[1,.72,.18]:[.30,.28,.26],hot?2.2:.1);
+    let m=pb.build(hot?glowMat:vehMat);m.position.set(x,Math.max(.4,y),z);
+    vehGroup.add(m);
+    let a=Math.random()*Math.PI*2,sp=3+Math.random()*9;
+    parts.push({m,x,y:Math.max(.4,y),z,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,
+      vy:3.5+Math.random()*8})}
+  let rb=new Builder();rb.cyl(0,0,0,1,.05,28,[1,.62,.15],1.6,'y');
+  let ring=rb.build(glowMat);ring.position.set(x,.08,z);vehGroup.add(ring);
+  booms.push({flash,parts,ring,t:0})}
+function updateBooms(dt){
+  for(let i=booms.length-1;i>=0;i--){let b=booms[i];b.t+=dt;
+    let k=b.t/.9;
+    b.flash.scale.setScalar(.4+k*3.4);
+    b.flash.visible=k<.45;
+    b.ring.scale.set(1+k*7,1,1+k*7);
+    b.ring.visible=k<.8;
+    for(let p of b.parts){p.vy-=14*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      if(p.y<.09){p.y=.09;p.vy*=-.35;p.vx*=.7;p.vz*=.7}
+      p.m.position.set(p.x,p.y,p.z)}
+    if(b.t>.95){vehGroup.remove(b.flash);vehGroup.remove(b.ring);
+      for(let p of b.parts)vehGroup.remove(p.m);
+      booms.splice(i,1)}}}
+
 function fireTank(){
   if(me.mode!=='drive'||!me.veh||me.veh.kind!=='tank')return false;
   let v=me.veh,ty=v.heading+(v.turretYaw||0),pitch=v.barrelPitch||0;
-  let mx=v.x+Math.sin(ty)*4.6,mz=v.z+Math.cos(ty)*4.6,my=1.78+Math.sin(pitch)*3.4;
+  let mx=v.x+Math.sin(ty)*8.3,mz=v.z+Math.cos(ty)*8.3,my=3.2+Math.sin(pitch)*6.1;
   let b=new Builder();b.ball(0,0,0,.16,[1,.62,.15],2.2);
   let m=b.build(glowMat);m.position.set(mx,my,mz);vehGroup.add(m);
   shells.push({m,x:mx,y:my,z:mz,vx:Math.sin(ty)*46*Math.cos(pitch),
@@ -7589,7 +7622,10 @@ function updateShells(dt){
   for(let i=shells.length-1;i>=0;i--){let s=shells[i];s.life+=dt;
     s.vy-=9.8*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
     s.m.position.set(s.x,s.y,s.z);
-    if(s.y<.12||s.life>5){vehGroup.remove(s.m);shells.splice(i,1)}}}
+    let[smx,smy]=M2(s.x,s.z);
+    let hitB=obstacles.some(o=>smx>o[0]&&smx<o[2]&&smy>o[1]&&smy<o[3]&&s.y<14);
+    if(s.y<.12||hitB||s.life>5){explode(s.x,Math.max(.3,s.y),s.z);
+      vehGroup.remove(s.m);shells.splice(i,1)}}}
 let fireBtn=document.createElement('button');fireBtn.id='vehFire';
 fireBtn.textContent='💥 开炮 (X)';fireBtn.style.display='none';
 fireBtn.onclick=()=>fireTank();
@@ -7625,7 +7661,7 @@ function placeLabel(el,x,y,z,camera){
   el.style.top=((-v.y*.5+.5)*innerHeight)+'px'}
 function seatPose(avatar,veh,seat,dt,time){
   /* 驾驶坐姿：按车型对座椅位，animate 后再摆四肢防被站姿覆盖 */
-  let seatMap={bus:[-.62,3.55,.62],forklift:[0,.12,.55],sweeper:[-.42,.95,.42],tank:[-.42,-.80,1.05],
+  let seatMap={bus:[-.62,3.55,.62],forklift:[0,.12,.55],sweeper:[-.42,.95,.42],tank:[-.76,-1.44,1.89],
     ebike:[0,-.25,.30],bike:[0,-.18,.28]};
   let sm=seatMap[veh.kind]||[seat===0?-.46:.46,.02,.16];
   let lx=sm[0],lz=sm[1];
@@ -7701,7 +7737,7 @@ function tick(dt,camera,orbit){
       for(let f of v.flames){f.visible=!!on;
         if(on)f.scale.set(1,1,.8+Math.random()*.7+Math.abs(v.speed)*.02)}}}
   lastCam=camera;
-  updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);
+  updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);updateBooms(dt);
   if(me.mode==='drive'&&me.veh&&me.veh.kind==='tank'){let v=me.veh;
     if(keys.has('ArrowLeft'))v.turretYaw+=dt*.9;
     if(keys.has('ArrowRight'))v.turretYaw-=dt*.9;
@@ -7762,7 +7798,7 @@ function tick(dt,camera,orbit){
       v.x+=Math.sin(v.heading)*v.speed*dt;
       v.z+=Math.cos(v.heading)*v.speed*dt;
       let ox=v.x,oz=v.z;
-      [v.x,v.z]=collide(v.x,v.z,v.kind==='bus'?2.1:v.kind==='tank'?1.7:v.kind==='sweeper'?1.35:v.kind==='forklift'?1.0:v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.15:.65);
+      [v.x,v.z]=collide(v.x,v.z,v.kind==='bus'?2.1:v.kind==='tank'?2.7:v.kind==='sweeper'?1.35:v.kind==='forklift'?1.0:v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.15:.65);
       if(me.hitWall){v.speed*=.88;if(fwd>0&&v.speed<1.6)v.speed=1.6;if(fwd<0&&v.speed>-1.6)v.speed=-1.6}
       me.x=v.x;me.z=v.z;me.heading=v.heading;
       if(eng){let f=55+Math.abs(v.speed)*7+(nitro?60:0);
@@ -7826,7 +7862,7 @@ function tick(dt,camera,orbit){
   let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
     :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
   let dist=me.mode==='drone'?drone.cfg.camDist
-    :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?13.5:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
+    :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?19:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
   if(me.mode==='drive'&&Math.abs(me.veh.speed)>3&&!dragId){
     let dh=((me.veh.heading+Math.PI-me.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
     me.camYaw+=dh*Math.min(1,dt*1.7)}
@@ -7871,7 +7907,7 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
     let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
       :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
     let dist=me.mode==='drone'?10.5
-      :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?13.5:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
+      :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?19:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
     lastCam.position.set(target.x+Math.sin(me.camYaw)*Math.cos(me.camPitch)*dist,
       target.h+Math.sin(me.camPitch)*dist,
       target.z+Math.cos(me.camYaw)*Math.cos(me.camPitch)*dist);
