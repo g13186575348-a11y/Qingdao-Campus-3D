@@ -8104,14 +8104,19 @@ function toggleRecord(){
     recBtn.textContent='⏺ 此浏览器不支持录像';return false}
   /* 竖屏窄画幅：离屏 720×1280（9:16）中心裁切当前画面（无人机模式即无人机视角） */
   let recCv=document.createElement('canvas');recCv.width=720;recCv.height=1280;
-  let recCtx=recCv.getContext('2d');let recRaf=0;
+  let recCtx=recCv.getContext('2d');
+  /* WebGL 无 preserveDrawingBuffer：必须在 render 同任务内 drawImage，否则黑帧 */
   let drawRec=()=>{
     let sw=cv.height*9/16,sx=(cv.width-sw)/2;
     if(sw>cv.width){sw=cv.width;sx=0}
     let sh=sw*16/9,sy=(cv.height-sh)/2;
-    recCtx.drawImage(cv,sx,sy,sw,sh,0,0,720,1280);
-    recRaf=requestAnimationFrame(drawRec)};
-  drawRec();window.__recCanvas=recCv;
+    recCtx.drawImage(cv,sx,sy,sw,sh,0,0,720,1280)};
+  let recRenderer=window.__qd&&window.__qd.renderer,recOrigRender=null;
+  if(recRenderer&&recRenderer.domElement)cv=recRenderer.domElement;
+  if(recRenderer&&recRenderer.render){
+    recOrigRender=recRenderer.render.bind(recRenderer);
+    recRenderer.render=(sc,cam)=>{let r=recOrigRender(sc,cam);try{drawRec()}catch(e){}return r}}
+  window.__recCanvas=recCv;
   let stream=recCv.captureStream(30);
   let mime=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4',
             'video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
@@ -8121,7 +8126,7 @@ function toggleRecord(){
   recChunks=[];
   mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
   mediaRec.onstop=()=>{
-    clearInterval(recTimer);cancelAnimationFrame(recRaf);
+    clearInterval(recTimer);if(recOrigRender)recRenderer.render=recOrigRender;
     let type=mediaRec.mimeType||'video/webm';
     let blob=new Blob(recChunks,{type});
     let a=document.createElement('a');
