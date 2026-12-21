@@ -8156,7 +8156,7 @@ try{let saved=JSON.parse(localStorage.getItem('qdPins')||'null');
   if(Array.isArray(saved)&&saved.length)PLACE_PINS=saved}catch(e){}
 let ADMIN_HASHES=['1b3ee44cd591ab947e53912d5b336d3abace6b52f0b5f3637d8938d4b21c392c',
  '30d15bc5703ff346bbda9eaaf2afe15d7042e5ef511c1ceb282c2410f4b5364a',
- '6afc371780f60a6f97633ebcba57d0c776b581aa3c5445d275a8bfa2ae56107d']; /* 人工智能老师 */
+ 'be66ae9d82fac914e04034837c53f96ea0b866f97d041f97db7e7b52a74d9a8d']; /* 人工智能老师 */
 let isAdmin=sessionStorage.getItem('qdAdmin')==='1';
 async function sha256hex(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
