@@ -268,7 +268,7 @@ nav button{scroll-snap-align:center;min-width:max-content;padding:9px 11px}
 (()=>{
 "use strict";
 const box=document.getElementById("loading"), status=box.querySelector('span'), fill=box.querySelector('i'),
-  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006402686"),
+  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006411895"),
   log=document.getElementById('qdBytes'),conn=navigator.connection, started=performance.now();
 let last=started, failed=false, complete=false, current=0, worker, recover=false, active=true;
 const st=window.QDLoad={lite:!!(conn&&(conn.saveData||/2g/.test(conn.effectiveType)))||navigator.deviceMemory<=2,
@@ -5990,6 +5990,8 @@ function qdDirectory(api){
   style.textContent=`
   #mode #qdEditBtn span{display:inline!important}
   @media(max-width:1060px),(max-height:600px){#mode #qdEditBtn{grid-column:span 12;grid-row:4}}
+  #anchors{z-index:35}
+  body.qdLmEditing .vehName{pointer-events:none!important}
   body.qdLmEditing #anchors button{cursor:grab;touch-action:none}
   body.qdLmEditing #anchors button:active{cursor:grabbing}
   #anchors button.qdLmSel{background:#124461;color:#fff;box-shadow:0 0 0 2px #f3bf6b,var(--shade)}
@@ -6238,7 +6240,7 @@ function qdDirectory(api){
    const ax=(px[0]-p0[0])/10,ay=(px[1]-p0[1])/10,bx=(py[0]-p0[0])/10,by=(py[1]-p0[1])/10;
    const det=ax*by-ay*bx;if(Math.abs(det)<1e-6){lmEdit.dragging=false;return}
    const startX=e.clientX,startY=e.clientY,ox=pin[1],oy=pin[2];let moved=false;
-   button.setPointerCapture?.(e.pointerId);
+   try{button.setPointerCapture?.(e.pointerId)}catch{}
    const move=ev=>{
     const dx=ev.clientX-startX,dy=ev.clientY-startY;
     if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
@@ -6249,14 +6251,14 @@ function qdDirectory(api){
    };
    const up=()=>{
     lmEdit.dragging=false;lmEdit.dragButton=null;
-    button.removeEventListener('pointermove',move);
-    button.removeEventListener('pointerup',up);
-    button.removeEventListener('pointercancel',up);
+    window.removeEventListener('pointermove',move);
+    window.removeEventListener('pointerup',up);
+    window.removeEventListener('pointercancel',up);
     if(moved){lmChanged(true);status('「'+pin[0]+'」已挪到 X '+Math.round(pin[1])+'、Y '+Math.round(pin[2])+'。 '+savedNote())}
    };
-   button.addEventListener('pointermove',move);
-   button.addEventListener('pointerup',up);
-   button.addEventListener('pointercancel',up);
+   window.addEventListener('pointermove',move);
+   window.addEventListener('pointerup',up);
+   window.addEventListener('pointercancel',up);
   };
   function openEditor(){
    const labelsBtn=Gt('#labels');
@@ -8153,7 +8155,8 @@ let PLACE_PINS=[['北校门',540,57],['南校门',822,643],['图书馆',819,450]
 try{let saved=JSON.parse(localStorage.getItem('qdPins')||'null');
   if(Array.isArray(saved)&&saved.length)PLACE_PINS=saved}catch(e){}
 let ADMIN_HASHES=['1b3ee44cd591ab947e53912d5b336d3abace6b52f0b5f3637d8938d4b21c392c',
- '30d15bc5703ff346bbda9eaaf2afe15d7042e5ef511c1ceb282c2410f4b5364a'];
+ '30d15bc5703ff346bbda9eaaf2afe15d7042e5ef511c1ceb282c2410f4b5364a',
+ '6afc371780f60a6f97633ebcba57d0c776b581aa3c5445d275a8bfa2ae56107d']; /* 人工智能老师 */
 let isAdmin=sessionStorage.getItem('qdAdmin')==='1';
 async function sha256hex(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
