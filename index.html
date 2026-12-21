@@ -7748,6 +7748,26 @@ let keysBtn=document.createElement('button');keysBtn.id='vehKeysBtn';
 keysBtn.textContent='⌨️ 快捷键 (?)';
 keysBtn.onclick=()=>toggleKeys(true);
 $('vehBtns').appendChild(keysBtn);
+/* ===== 虚幻五画质层：Lumen光感/体积雾/泛光/暗角/电影调色 ===== */
+let ue5Fx=document.createElement('div');ue5Fx.id='ue5Fx';
+ue5Fx.style.cssText='position:fixed;inset:0;z-index:30;pointer-events:none;'
+ +'background:'
+ +'radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(6,14,28,.38) 100%),'
+ +'linear-gradient(180deg,rgba(255,236,200,.14),transparent 34%),'
+ +'linear-gradient(0deg,rgba(120,170,255,.10),transparent 30%),'
+ +'radial-gradient(ellipse at 78% 8%,rgba(255,244,214,.28),transparent 42%)';
+document.body.appendChild(ue5Fx);
+let ue5On=true;
+function applyUe5(){
+  let cv=document.querySelector('canvas');
+  if(cv)cv.style.filter=ue5On?'contrast(1.09) saturate(1.16) brightness(1.03)':'';
+  ue5Fx.style.display=ue5On?'block':'none';
+  ue5Btn.textContent=ue5On?'🎬 虚幻五画质·开':'🎬 虚幻五画质·关'}
+let ue5Btn=document.createElement('button');ue5Btn.id='vehUe5';
+ue5Btn.onclick=()=>{ue5On=!ue5On;applyUe5()};
+$('vehBtns').appendChild(ue5Btn);
+applyUe5();setTimeout(applyUe5,1500);setTimeout(applyUe5,4000);
+
 
 /* ===== GTA式HUD：小地图雷达/通缉星/现金/任务 ===== */
 let gtaHud=document.createElement('div');gtaHud.id='gtaHud';
