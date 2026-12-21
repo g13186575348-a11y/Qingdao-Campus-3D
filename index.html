@@ -268,7 +268,7 @@ nav button{scroll-snap-align:center;min-width:max-content;padding:9px 11px}
 (()=>{
 "use strict";
 const box=document.getElementById("loading"), status=box.querySelector('span'), fill=box.querySelector('i'),
-  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006411895"),
+  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006411805"),
   log=document.getElementById('qdBytes'),conn=navigator.connection, started=performance.now();
 let last=started, failed=false, complete=false, current=0, worker, recover=false, active=true;
 const st=window.QDLoad={lite:!!(conn&&(conn.saveData||/2g/.test(conn.effectiveType)))||navigator.deviceMemory<=2,
@@ -6001,7 +6001,7 @@ function qdDirectory(api){
   #anchors button[data-color=gate]:before{background:#ac4326}
   #anchors button[data-color=park]:before{background:#086959}
   #anchors button[data-color=lake]:before{background:#09608b}
-  #qdLmPanel{position:fixed;right:var(--qr);top:calc(var(--qt) + 64px);z-index:70;width:min(348px,calc(100vw - 24px));max-height:calc(var(--qh) - var(--qt) - var(--qb) - 84px);overflow:auto;padding:16px;border-radius:20px;background:rgba(252,253,251,.94);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 50px rgba(10,35,55,.28);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:var(--ink);font-size:14px}
+  #qdLmPanel{position:fixed;right:var(--qr);top:calc(var(--qt) + 64px);z-index:70;width:min(348px,calc(100vw - 24px));max-height:calc(var(--qh) - var(--qt) - var(--qb) - 84px);overflow:auto;padding:16px;border-radius:20px;background:rgba(252,253,251,.97);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 50px rgba(10,35,55,.28);color:var(--ink);font-size:14px}
   #qdLmPanel[hidden]{display:none!important}
   #qdLmPanel h2{margin:0;font-size:18px;letter-spacing:.03em}
   #qdLmPanel .qdLmSub{margin:6px 0 12px;color:#506879;font-size:12.5px;line-height:1.55}
@@ -8161,7 +8161,16 @@ let isAdmin=sessionStorage.getItem('qdAdmin')==='1';
 async function sha256hex(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pinsOn=true,pinEls=[];
-function savePins(){try{localStorage.setItem('qdPins',JSON.stringify(PLACE_PINS))}catch(e){}}
+function savePins(){try{localStorage.setItem('qdPins',JSON.stringify(PLACE_PINS))}catch(e){}
+  let key=sessionStorage.getItem('qdAdminKey');
+  if(isAdmin&&key){fetch('http://192.144.153.197/qdpins/pins',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({key:key,pins:PLACE_PINS})})
+    .then(r=>r.json()).then(d=>toast(d.ok?'☁️ 已同步服务器，所有人可见':'❌ 同步失败'))
+    .catch(()=>toast('❌ 同步失败，检查网络'))}}
+fetch('http://192.144.153.197/qdpins/pins').then(r=>r.json()).then(d=>{
+  if(d&&Array.isArray(d.pins)&&d.pins.length){PLACE_PINS=d.pins;buildPins()}
+}).catch(()=>{});
 function buildPins(){
   pinEls.forEach(e=>e.remove());pinEls=[];
   PLACE_PINS.forEach((p,i)=>{
@@ -8247,7 +8256,7 @@ adminBtn.onclick=async()=>{
   let key=prompt('输入管理员密钥');
   if(!key)return;
   let h=await sha256hex(key.trim());
-  if(ADMIN_HASHES.includes(h)){isAdmin=true;sessionStorage.setItem('qdAdmin','1');
+  if(ADMIN_HASHES.includes(h)){isAdmin=true;sessionStorage.setItem('qdAdmin','1');sessionStorage.setItem('qdAdminKey',key.trim());
     adminLabel();buildPins();toast('🛡️ 管理员已解锁：可改地名/挪位/新增')}
   else toast('❌ 密钥不对')};
 $('vehBtns').appendChild(adminBtn);
