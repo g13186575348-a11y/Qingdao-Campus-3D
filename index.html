@@ -6677,6 +6677,56 @@ ui.innerHTML=`
 .vehName.dog{background:linear-gradient(135deg,#f5a623,#ff7a3c);font-weight:800;pointer-events:auto;cursor:pointer}
 #vehBubble{position:absolute;transform:translate(-50%,-115%);background:#fff;color:#26303a;font-size:15px;font-weight:700;padding:9px 15px;border-radius:16px;white-space:nowrap;display:none;box-shadow:0 8px 26px #0007;pointer-events:none}
 #vehBubble:after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+
+/* ===== 液态玻璃（流光材质：单层模糊+边缘高光+色散边） ===== */
+#vehBtns button,#vehSummonBtn,#vehRec,#vehFire{
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 45%,rgba(160,210,255,.14))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 16px rgba(120,180,255,.18),inset 1px 0 0 rgba(255,180,220,.35),inset -1px 0 0 rgba(140,230,255,.35),0 8px 24px rgba(10,30,60,.35);
+  text-shadow:0 1px 6px rgba(0,40,80,.45)}
+#vehBtns button:active{transform:scale(.94);filter:brightness(1.18)}
+#vehBtns button.big{background:linear-gradient(135deg,rgba(150,90,255,.55),rgba(255,94,122,.50))!important}
+#vehHud,#vehSpeed,#vehPrompt,#vehRegion{
+  background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.08) 55%,rgba(150,205,255,.12))!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.5)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 20px rgba(120,180,255,.16),0 10px 28px rgba(10,30,60,.32);
+  text-shadow:0 1px 6px rgba(0,40,80,.5)}
+#vehUi .card,#vehSummon{
+  background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.09) 50%,rgba(150,205,255,.14))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -14px 28px rgba(120,180,255,.18),0 18px 48px rgba(10,30,60,.4)}
+#vehSummonList button{
+  background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.09))!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(10,30,60,.25)}
+.vehName{
+  background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.10))!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 12px rgba(10,30,60,.25);
+  text-shadow:0 1px 5px rgba(0,40,80,.55)}
+#vehJoy{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.38),rgba(255,255,255,.08) 60%)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(10,30,60,.3)}
+#vehJoyKnob{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.95),rgba(210,235,255,.55))!important;
+  box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(10,30,60,.35)}
+/* 主界面玻璃：品牌栏/工具栏/顶栏/菜单 */
+#brand,#qdTop,#qdMenu,#qdSheet,#hint,#compass,#tools{
+  background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.09) 55%,rgba(150,205,255,.13))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.75);backdrop-filter:blur(18px) saturate(1.75);
+  border:1px solid rgba(255,255,255,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -12px 24px rgba(120,180,255,.16),0 12px 32px rgba(10,30,60,.35)!important}
+#tools button,#qdTop button,#qdMenu button,#brand button{
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 6px 18px rgba(10,30,60,.3);
+  text-shadow:0 1px 6px rgba(0,40,80,.45)}
 @media(max-width:700px){#vehHud{top:118px}#vehBtns{bottom:150px}#vehRegion{top:128px;font-size:18px}}
 </style>
 <div class="card" id="vehJoin">
