@@ -6746,7 +6746,7 @@ ui.innerHTML=`
 /* 界面收起：不挡视角 */
 body.uiHidden #vehBtns,body.uiHidden #brand,body.uiHidden #tools,
 body.uiHidden #qdTop,body.uiHidden #vehHud,body.uiHidden #vehSpeed,
-body.uiHidden #hint,body.uiHidden #compass{display:none!important}
+body.uiHidden #hint,body.uiHidden #compass,body.uiHidden #gtaHud{display:none!important}
 #vehUiToggle{position:fixed;right:14px;bottom:22px;z-index:60;width:52px;height:52px;
   border-radius:50%;font-size:21px;cursor:pointer;color:#fff;
   background:linear-gradient(135deg,rgba(255,255,255,.36),rgba(255,255,255,.10) 50%,rgba(160,210,255,.16));
@@ -7875,6 +7875,8 @@ window.addEventListener('keydown',ev=>{
   if(ev.code==='KeyJ'){toggleCraft(crafts[3]);ev.preventDefault()}
   if(ev.code==='KeyL'){toggleRecord();ev.preventDefault()}
   if(ev.code==='KeyK'){launchFirework();ev.preventDefault()}
+  if(ev.code==='KeyM'){let gh=document.getElementById('gtaHud');
+    if(gh)gh.style.display=gh.style.display==='none'?'block':'none';ev.preventDefault()}
   if(ev.code==='KeyV'){summonBtn.onclick();ev.preventDefault()}
   if(ev.code==='KeyX'){fireTank();ev.preventDefault()}
   if(ev.code==='KeyC'){toggleDroneCam();ev.preventDefault()}
