@@ -8042,23 +8042,21 @@ let summonPanel=document.createElement('div');summonPanel.id='vehSummon';
 summonPanel.style.cssText='position:absolute;right:12px;bottom:96px;width:min(300px,86vw);max-height:62vh;overflow:auto;background:rgba(14,24,36,.94);border:1px solid #ffffff33;border-radius:18px;padding:12px;display:none;pointer-events:auto;z-index:45';
 summonPanel.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;margin:2px 4px 10px">召唤载具 <span style="float:right;cursor:pointer" id="vehSummonClose">✕</span></div><div id="vehSummonList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>';
 ui.appendChild(summonPanel);
-let lastSummon=null; /* 上一辆召唤载具：新召唤先送它回原位，防叠放模型错位 */
-function clearLastSummon(){
-  if(!lastSummon)return;let o=lastSummon;
-  if(o.veh&&o.veh.driver!=='me'&&!o.veh.passenger){let v=o.veh;
-    v.x=o.x;v.z=o.z;v.heading=o.heading;v.speed=0;
-    v.group.position.set(o.x,0,o.z);v.group.rotation.y=o.heading}
-  if(o.craft){let st=o.craft.state;
-    if(!(me.mode==='drone'&&activeCraft===o.craft)){
-      st.x=o.x;st.z=o.z;st.y=st.cfg.groundY;st.heading=o.heading;
-      st.vx=st.vz=st.vy=0;st.landing=false;st.takingOff=false;
-      o.craft.model.group.position.set(o.x,st.y,o.z);
-      o.craft.model.group.rotation.set(0,o.heading,0)}}
-  lastSummon=null;window.__lastSummonVeh=null}
+let lastSummon=null; /* 兼容旧引用 */
+let CLONE_MAX=12,cloneSeq=0;
+let cloneToastEl=document.createElement('div');
+cloneToastEl.style.cssText='position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(14,24,36,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;display:none;z-index:60;pointer-events:none;max-width:88vw;text-align:center';
+ui.appendChild(cloneToastEl);
+let cloneToastT=0;
+function cloneToast(s){cloneToastEl.textContent=s;cloneToastEl.style.display='block';
+  clearTimeout(cloneToastT);cloneToastT=setTimeout(()=>cloneToastEl.style.display='none',3200)}
+function ownClones(){return vehicles.filter(v=>v.isClone&&v.cloneOwner==='me').length+
+  crafts.filter(c=>c.isClone&&c.cloneOwner==='me').length}
+function cloneHook(op,info){try{if(window.__cloneHook)window.__cloneHook(op,info)}catch(e){}}
+function clearLastSummon(){lastSummon=null;window.__lastSummonVeh=null}
 function summonTo(clearR){
-  /* 人物前方 5 米（上车半径 7.5 内）；落点与已有车辆太近就横向错开 */
   let fx=Math.sin(me.heading),fz=Math.cos(me.heading);
-  for(let lat of [0,7,-7,14,-14,21,-21]){
+  for(let lat of [0,7,-7,14,-14,21,-21,28,-28]){
     let px=me.x+fx*5+fz*lat,pz=me.z+fz*5-fx*lat;
     [px,pz]=collide(px,pz,1.2);
     let ok=true;
@@ -8066,37 +8064,103 @@ function summonTo(clearR){
     if(ok)return[px,pz,me.heading]}
   let px=me.x+fx*5,pz=me.z+fz*5;[px,pz]=collide(px,pz,1.2);
   return[px,pz,me.heading]}
+function makeCloneVehicle(base,px,pz,hd,key,owner){
+  let made=base.kind==='war'?makeWarcar():base.kind==='j8'?makeJ8():
+    base.kind==='car'?makeCar(base.col||C.white):base.kind==='bus'?makeBus():
+    base.kind==='forklift'?makeForklift():base.kind==='sweeper'?makeSweeper():
+    base.kind==='ebike'?makeEBike(base.col||C.teal):makeBike(base.col||C.yellow);
+  made.group.position.set(px,0,pz);made.group.rotation.y=hd;
+  made.group.traverse(m=>{if(m.isMesh)m.frustumCulled=true});
+  vehGroup.add(made.group);
+  let v=Object.assign({},base,{id:'clone-'+key,idx:vehicles.length,x:px,z:pz,heading:hd,
+    speed:0,steer:0,driver:null,passenger:null,group:made.group,wheels:made.wheels||[],
+    doors:made.doors||null,topPivot:made.topPivot||null,flames:made.flames||null,
+    turret:made.turret||null,barrel:made.barrel||null,turretYaw:0,barrelPitch:0,
+    doorT:0,topT:0,topOn:false,tx:px,tz:pz,thd:hd,remote:false,
+    isClone:true,cloneKey:key,cloneOwner:owner,cloneBaseIdx:base.idx,
+    name:base.name.replace(/ 副本\d+$/,'')+' 副本'});
+  vehicles.push(v);return v}
 function summonVehicle(v){
-  if(me.mode==='drive')exitVehicle();
+  if(me.mode==='drive'||me.mode==='ride')exitVehicle();
   if(me.mode!=='walk')return false;
-  if(!lastSummon||lastSummon.veh!==v)clearLastSummon();
-  if(!lastSummon)lastSummon={veh:v,x:v.x,z:v.z,heading:v.heading};
-  let[px,pz,hd]=summonTo(v.kind==='bus'?9:6);v.x=px;v.z=pz;v.heading=hd;v.speed=0;
-  v.group.position.set(px,0,pz);v.group.rotation.y=hd;
-  window.__lastSummonVeh=v;
-  summonPanel.style.display='none';return true}
+  if(ownClones()>=CLONE_MAX){cloneToast('副本已达上限 '+CLONE_MAX+' 台，先清除副本再召唤');return false}
+  let base=v.isClone?vehicles[v.cloneBaseIdx]||v:v;
+  cloneSeq++;
+  let key='v'+base.idx+'-'+(me.id||'me')+'-'+cloneSeq;
+  let[px,pz,hd]=summonTo(base.kind==='bus'?9:6);
+  let nv=makeCloneVehicle(base,px,pz,hd,key,'me');
+  window.__lastSummonVeh=nv;lastSummon={veh:nv};
+  cloneHook('add',{key:key,base:base.idx,p:[px,0,pz],a:hd});
+  cloneToast('已生成 '+nv.name+'（副本 '+ownClones()+'/'+CLONE_MAX+'），按 E 上车');
+  buildSummonList();return true}
+function makeCloneCraft(base,px,pz,hd,key,owner){
+  let bid=base.id.replace(/-clone-.*$/,'');
+  let model=bid==='cargo'?makeCargoDrone():bid==='heli'?makeHelicopter():makeDrone();
+  if(bid==='fpv')model.group.scale.setScalar(.62);
+  let[mx,my]=M2(px,pz);
+  let st=craftState({mx:mx,my:my,hd:hd},Object.assign({},base.state.cfg),
+    base.state.name.replace(/ 副本\d+$/,'')+' 副本',base.state.icon);
+  st.x=px;st.z=pz;st.heading=hd;
+  model.group.position.set(px,st.y,pz);model.group.rotation.set(0,hd,0);
+  vehGroup.add(model.group);
+  let label=document.createElement('div');label.className='vehName';
+  label.textContent=st.icon+' '+st.name;$('vehLabels').appendChild(label);
+  let c={id:bid+'-clone-'+key,key:base.key,state:st,model:model,label:label,
+    isClone:true,cloneKey:key,cloneOwner:owner,cloneBaseIdx:crafts.indexOf(base)};
+  crafts.push(c);return c}
 function summonCraft(c){
-  if(me.mode==='drive')exitVehicle();
+  if(me.mode==='drive'||me.mode==='ride')exitVehicle();
   if(me.mode!=='walk')return false;
-  if(!lastSummon||lastSummon.craft!==c)clearLastSummon();
-  let st=c.state;
-  if(!lastSummon)lastSummon={craft:c,x:st.x,z:st.z,heading:st.heading};
+  if(ownClones()>=CLONE_MAX){cloneToast('副本已达上限 '+CLONE_MAX+' 台，先清除副本再召唤');return false}
+  let base=c.isClone?crafts[c.cloneBaseIdx]||c:c;
+  cloneSeq++;
+  let key='c'+crafts.indexOf(base)+'-'+(me.id||'me')+'-'+cloneSeq;
   let[px,pz,hd]=summonTo(6);
-  st.x=px;st.z=pz;st.y=st.cfg.groundY;st.heading=hd;st.vx=st.vz=st.vy=0;
-  st.pitch=0;st.roll=0;st.landing=false;st.takingOff=false;
-  c.model.group.position.set(px,st.y,pz);c.model.group.rotation.set(0,hd,0);
-  summonPanel.style.display='none';return true}
+  let nc=makeCloneCraft(base,px,pz,hd,key,'me');
+  cloneHook('add',{key:key,base:crafts.indexOf(base),p:[px,nc.state.y,pz],a:hd});
+  cloneToast('已生成 '+nc.state.name+'（副本 '+ownClones()+'/'+CLONE_MAX+'），走近按对应键起飞');
+  buildSummonList();return true}
+function removeCloneVehicle(v){
+  vehGroup.remove(v.group);
+  let i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);
+  vehicles.forEach((x,j)=>x.idx=j);
+  if(window.__lastSummonVeh===v)window.__lastSummonVeh=null}
+function removeCloneCraft(c){
+  vehGroup.remove(c.model.group);if(c.label)c.label.remove();
+  let i=crafts.indexOf(c);if(i>=0)crafts.splice(i,1)}
+function clearClones(owner){
+  owner=owner||'me';let n=0,keys=[];
+  for(let v of[...vehicles])if(v.isClone&&v.cloneOwner===owner&&
+    v.driver!=='me'&&v.passenger!=='me'&&!v.driver&&!v.passenger){
+    keys.push(v.cloneKey);removeCloneVehicle(v);n++}
+  for(let c of[...crafts])if(c.isClone&&c.cloneOwner===owner&&
+    !(me.mode==='drone'&&activeCraft===c)){
+    keys.push(c.cloneKey);removeCloneCraft(c);n++}
+  if(owner==='me'&&keys.length)cloneHook('clear',{keys:keys});
+  if(owner==='me')cloneToast(n?'已清除 '+n+' 台副本':'没有可清除的副本（占用中的不清除）');
+  buildSummonList();return n}
 function buildSummonList(){
-  let list=$('vehSummonList');list.innerHTML='';
+  let list=$('vehSummonList');if(!list)return;list.innerHTML='';
   let seen={};
   let add=(label,fn)=>{let btn=document.createElement('button');
     btn.textContent=label;
     btn.style.cssText='height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-size:14px;cursor:pointer;padding:0 6px';
     btn.onclick=fn;list.appendChild(btn)};
-  for(let v of vehicles){if(seen[v.name])continue;seen[v.name]=1;
+  let info=document.createElement('div');
+  info.style.cssText='grid-column:1/-1;color:#cfe3ff;font-size:13px;line-height:1.5';
+  info.textContent='每点一次生成一台新副本，同一载具可生成多台。我的副本 '+ownClones()+'/'+CLONE_MAX+' 台。';
+  list.appendChild(info);
+  for(let v of vehicles){if(v.isClone||seen[v.name])continue;seen[v.name]=1;
     add(v.name,()=>summonVehicle(v))}
-  for(let c of crafts)add(c.state.name,()=>summonCraft(c));
+  for(let c of crafts){if(c.isClone)continue;add(c.state.name,()=>summonCraft(c))}
+  add('🧹 清除我的副本',()=>clearClones('me'));
 }
+window.__multiSummon={summonVehicle,summonCraft,clearClones,ownClones,
+  max:CLONE_MAX,vehicles:()=>vehicles,crafts:()=>crafts,
+  summonByName:n=>{let v=vehicles.find(x=>!x.isClone&&x.name===n);
+    if(v)return summonVehicle(v);
+    let c=crafts.find(x=>!x.isClone&&x.state.name===n);
+    return c?summonCraft(c):false}};
 let summonBtn=document.createElement('button');summonBtn.id='vehSummonBtn';
 summonBtn.textContent='✨ 召唤载具 (V)';
 summonBtn.onclick=()=>{buildSummonList();
