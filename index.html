@@ -6475,6 +6475,102 @@ function makeBike(col){
   b.cyl(0,.42,.02,.11,.06,10,C.silver,0,'x');                      // 牙盘
   g.add(b.build(vehMat));
   return{group:g,wheels:[]}}
+
+function makeBus(){
+  let g=new ci,b=new Builder(),L=10.6,Wd=2.55,col=[.92,.94,.96],teal=[.05,.55,.62];
+  b.box(0,1.55,0,Wd,2.5,L,col,.04);
+  b.box(0,.42,0,Wd*.98,.55,L*.99,C.dark,0);
+  b.box(0,2.02,0,Wd+.04,.85,L*.94,C.glass,.28);
+  b.box(0,1.18,0,Wd+.04,.34,L*.96,teal,.12);
+  b.box(0,2.86,0,Wd*.92,.16,L*.9,col,.04);
+  b.box(0,1.95,L/2+.03,Wd*.88,1.15,.07,C.glass,.35);
+  b.box(0,2.72,L/2+.04,1.55,.34,.06,[.08,.10,.14],.5);
+  for(let k=-2;k<=2;k++)b.box(k*.28,2.72,L/2+.08,.18,.16,.03,[1,.62,.12],1.5);
+  b.box(Wd/2+.03,1.25,L*.34,.05,1.95,.95,C.glass,.3);
+  for(let s of[-1,1]){
+    b.box(s*Wd*.36,.78,L/2+.03,.52,.24,.06,[1,.95,.8],1.5);
+    b.box(s*Wd*.36,.82,-L/2-.03,.44,.30,.06,[1,.12,.15],1.3);
+    b.box(s*(Wd/2+.14),2.25,L*.46,.09,.42,.20,C.dark,0);
+    for(let k=0;k<6;k++)b.box(s*(Wd/2+.025),2.02,L*.36-k*1.45,.04,.82,.07,col,0)}
+  b.box(0,.72,L/2+.02,1.15,.20,.05,C.white,.15);
+  g.add(b.build(vehMat));
+  let ws=[];
+  for(let s of[-1,1])for(let f of[-1,1]){let w=wheel(null,s*(Wd/2-.08),f*(L/2-1.7),.54,.36);g.add(w);ws.push(w)}
+  return{group:g,wheels:ws}}
+function makeForklift(){
+  let g=new ci,b=new Builder(),yel=[.98,.68,.08];
+  b.box(0,.62,-.25,1.25,.78,2.35,yel,.06);
+  b.box(0,.95,-1.28,1.18,.95,.55,yel,.06);
+  b.box(0,.38,-.2,1.28,.30,2.5,C.dark,0);
+  b.box(0,.98,.18,.72,.16,.62,C.seat,0);
+  b.box(0,1.38,-.16,.72,.72,.15,C.seat,0,0,.12);
+  b.torus(0,1.22,.62,.24,.035,C.black,0,'z');
+  b.tube([0,.92,.48],[0,1.18,.60],.035,C.dark,0);
+  for(let sx of[-1,1])for(let sz of[-1,1])
+    b.tube([sx*.58,.95,sz*.72+.05],[sx*.58,2.28,sz*.72+.05],.05,C.dark,0);
+  b.box(0,2.34,.05,1.30,.09,1.62,C.dark,0);
+  for(let k=-2;k<=2;k++)b.box(k*.26,2.36,.05,.07,.05,1.55,yel,.1);
+  /* 门架 + 货叉 */
+  for(let sx of[-1,1]){
+    b.box(sx*.52,1.35,1.22,.14,2.7,.16,C.dark,0);
+    b.box(sx*.34,.10,1.95,.16,.07,1.55,C.chrome,.25);
+    b.box(sx*.34,.42,1.30,.16,.72,.09,C.chrome,.2)}
+  b.box(0,2.62,1.22,1.18,.16,.14,C.dark,0);
+  b.box(0,.62,1.28,1.10,.85,.08,yel,.08);
+  b.ball(0,2.52,-.55,.09,[1,.55,.08],1.7);
+  for(let s of[-1,1])b.box(s*.42,.82,1.06,.30,.16,.06,[1,.95,.8],1.4);
+  g.add(b.build(vehMat));
+  let ws=[];
+  for(let s of[-1,1]){let w=wheel(null,s*.60,.78,.42,.30);g.add(w);ws.push(w);
+    let w2=wheel(null,s*.56,-.92,.32,.26);g.add(w2);ws.push(w2)}
+  return{group:g,wheels:ws}}
+function makeSweeper(){
+  let g=new ci,b=new Builder(),col=[.93,.95,.94],grn=[.08,.62,.42];
+  b.box(0,1.02,-.85,2.05,1.55,3.3,col,.05);
+  b.box(0,1.62,-.85,2.10,.34,3.34,grn,.15);
+  b.box(0,.38,-.6,2.0,.42,4.3,C.dark,0);
+  b.box(0,1.08,1.55,1.95,1.55,1.55,col,.05);
+  b.box(0,1.42,2.36,1.72,.95,.07,C.glass,.35);
+  for(let s of[-1,1]){
+    b.box(s*1.0,1.42,1.62,.05,.80,1.25,C.glass,.3);
+    b.box(s*.66,.68,2.36,.46,.22,.06,[1,.95,.8],1.5);
+    b.box(s*.72,.72,-2.56,.40,.24,.06,[1,.12,.15],1.3);
+    b.cyl(s*.86,.16,2.05,.34,.12,14,[.98,.68,.08],.25,'y');
+    b.cyl(s*.86,.07,2.05,.42,.05,14,[.25,.25,.28],0,'y')}
+  b.cyl(0,2.02,-1.7,.34,.75,12,grn,.15,'z');
+  b.ball(0,2.02,.85,.10,[1,.55,.08],1.7);
+  b.box(0,.55,2.38,1.0,.18,.05,C.white,.15);
+  g.add(b.build(vehMat));
+  let ws=[];
+  for(let s of[-1,1])for(let f of[-1,1]){let w=wheel(null,s*.94,f*1.55,.40,.28);g.add(w);ws.push(w)}
+  return{group:g,wheels:ws}}
+
+function makeTank(){
+  let g=new ci,b=new Builder(),olive=[.32,.38,.24],olive2=[.26,.31,.19];
+  for(let s of[-1,1]){
+    b.box(s*1.02,.42,0,.62,.84,5.6,[.16,.16,.15],0);
+    for(let k=0;k<7;k++)b.cyl(s*1.34,.40,-2.35+k*.78,.30,.10,12,[.24,.25,.22],0,'x');
+    b.box(s*1.02,.92,0,.70,.14,5.7,olive2,0)}
+  b.box(0,.95,0,2.15,.62,5.3,olive,.03);
+  b.wedge(0,1.05,2.45,2.0,.55,.9,olive,.03,false);
+  b.box(0,1.28,-2.45,1.9,.35,.7,olive2,0);
+  for(let s of[-1,1])b.box(s*.72,1.05,2.86,.34,.16,.06,[1,.95,.8],1.4);
+  g.add(b.build(vehMat));
+  let turret=new ci,tb=new Builder();
+  tb.box(0,.42,-.15,1.75,.72,2.5,olive,.04);
+  tb.box(0,.82,-.35,1.45,.16,1.9,olive2,0);
+  tb.cyl(-.42,.98,-.55,.34,.18,12,olive2,0,'y');
+  tb.box(.45,.92,.35,.55,.20,.70,olive2,0);
+  tb.tube([.62,.72,-1.15],[.62,1.85,-2.15],.022,C.dark,0);
+  turret.add(tb.build(vehMat));
+  let barrel=new ci,bb=new Builder();
+  bb.cyl(0,0,1.85,.105,3.7,12,[.22,.24,.20],0,'z');
+  bb.cyl(0,0,3.45,.15,.55,12,[.18,.19,.16],0,'z');
+  bb.box(0,0,.25,.52,.48,.62,olive2,0);
+  barrel.add(bb.build(vehMat));
+  barrel.position.set(0,.48,.95);turret.add(barrel);
+  turret.position.set(0,1.22,-.25);g.add(turret);
+  return{group:g,wheels:[],turret,barrel}}
 /* ---------- 车队 ---------- */
 let vehGroup=new ci;e.add(vehGroup);
 let FLEET=[
@@ -6489,17 +6585,22 @@ let FLEET=[
  {id:'eb3',kind:'ebike',name:'电动车',mx:712,my:130,hd:-Math.PI/2,max:11,acc:5,col:C.blue},
  {id:'eb4',kind:'ebike',name:'电动车',mx:700,my:430,hd:Math.PI/2,max:11,acc:5,col:C.green},
  {id:'eb5',kind:'ebike',name:'电动车',mx:700,my:435,hd:Math.PI/2,max:11,acc:5,col:C.purple},
+ {id:'bus1',kind:'bus',name:'校园大巴',mx:728,my:64,hd:0,max:13,acc:4.5},
+ {id:'fork1',kind:'forklift',name:'铲车',mx:382,my:502,hd:Math.PI/2,max:8,acc:4},
+ {id:'sweep1',kind:'sweeper',name:'扫地车',mx:742,my:632,hd:-Math.PI/2,max:9,acc:4.5},
+ {id:'tank1',kind:'tank',name:'坦克',mx:762,my:562,hd:Math.PI,max:11,acc:5},
 ];
 for(let i=0;i<8;i++)FLEET.push({id:'bk'+i,kind:'bike',name:'共享单车',mx:844+i*3.4,my:632,hd:Math.PI,max:7,acc:3.2,col:i%2?C.yellow:C.blue});
 let vehicles=FLEET.map((f,idx)=>{
   let made=f.kind==='war'?makeWarcar():f.kind==='j8'?makeJ8():
-           f.kind==='car'?makeCar(f.col):f.kind==='ebike'?makeEBike(f.col):makeBike(f.col);
+           f.kind==='car'?makeCar(f.col):f.kind==='bus'?makeBus():f.kind==='forklift'?makeForklift():
+           f.kind==='sweeper'?makeSweeper():f.kind==='tank'?makeTank():f.kind==='ebike'?makeEBike(f.col):makeBike(f.col);
   let[x,,z]=W2(f.mx,f.my,0);
   made.group.position.set(x,0,z);made.group.rotation.y=f.hd;
   vehGroup.add(made.group);
   return Object.assign({},f,{idx,x,z,heading:f.hd,speed:0,steer:0,driver:null,
     group:made.group,wheels:made.wheels||[],doors:made.doors||null,
-    topPivot:made.topPivot||null,flames:made.flames||null,doorT:0,topT:0,topOn:false,
+    topPivot:made.topPivot||null,flames:made.flames||null,turret:made.turret||null,barrel:made.barrel||null,turretYaw:0,barrelPitch:0,doorT:0,topT:0,topOn:false,
     tx:x,tz:z,thd:f.hd,remote:false})});
 let triCount=0;vehGroup.traverse(m=>{if(m.geometry&&m.geometry.index)triCount+=m.geometry.index.count/3});
 /* 狂飙战车光圈已在模型内；DOM 牌子在 UI 层 */
@@ -6613,15 +6714,15 @@ function hud(){
   let h=$('vehHud');if(!me.on){h.style.display='none';return}
   h.style.display='block';
   h.innerHTML=`<b>${me.name}</b><br>`+
-    (me.mode==='drone'?`🛸 无人机 · 高 ${drone.y.toFixed(1)}m · ${drone.cam==='fpv'?'第一人称':'追尾'}${drone.landing?' · 降落中':''}`:
+    (me.mode==='drone'?`${drone.icon} ${drone.name} · 高 ${drone.y.toFixed(1)}m · 摄像头 ${Math.round(drone.gimbalAngle*57.3)}° · ${drone.cam==='fpv'?'第一人称':'追尾'}${drone.landing?' · 降落中':''}`:
      me.mode==='drive'?`驾驶 ${me.veh.name}`:me.mode==='pass'?`乘坐 ${me.veh.name}`:'步行 · WASD 移动')+
     (me.mode==='drone'
-      ?`<br><span style="color:#9fc">WASD 移动 · E升/Q降 · ←→转向 · Shift加速 · C相机 · F降落</span>`
-      :`<br><span style="color:#9fc">E 上下车 · F 无人机 · Shift 氮气/跑</span>`)
+      ?`<br><span style="color:#9fc">WASD 移动 · E升/Q降 · ←→转向 · R/T摄像头角度 · Shift加速 · C相机</span>`
+      :`<br><span style="color:#9fc">E 上下车 · F 无人机 · G 运载无人机 · H 直升机</span>`)
     +(curRegion?`<br>📍 ${curRegion.name}`:'');
   let sp=$('vehSpeed');
   if(me.mode==='drone'){sp.style.display='block';
-    sp.innerHTML=`<b>${Math.round(me.speed*3.6)}</b> km/h<br>🛸 高 ${drone.y.toFixed(1)}m`}
+    sp.innerHTML=`<b>${Math.round(me.speed*3.6)}</b> km/h<br>${drone.icon} 高 ${drone.y.toFixed(1)}m`}
   else if(me.mode!=='walk'){sp.style.display='block';
     sp.innerHTML=`<b>${Math.round(Math.abs(me.veh.speed)*3.6)}</b> km/h<br>${me.veh.name}`}
   else sp.style.display='none'}
@@ -6637,7 +6738,7 @@ function nearestVehicle(){
   return{veh:best,dist:bd}}
 function enterVehicle(){
   if(me.mode!=='walk')return exitVehicle();
-  let{veh,dist}=nearestVehicle();if(!veh||dist>7)return;
+  let{veh,dist}=nearestVehicle();if(!veh||dist>(veh.kind==='bus'?11:veh.kind==='tank'?10:7.5))return;
   me.mode='drive';me.seat=0;veh.driver='me'
   me.veh=veh;veh.doorT=1;
   if(veh.kind==='war'||veh.kind==='j8')startEngine();
@@ -7107,14 +7208,157 @@ vehGroup.add(droneM.group);
   vehGroup.add(b.build(vehMat))})();
 let labelDrone=document.createElement('div');labelDrone.className='vehName';
 labelDrone.textContent='🛸 无人机';$('vehLabels').appendChild(labelDrone);
+/* ===== 大型运载无人机 + 直升机（与小无人机共用飞行系统） ===== */
+function makeCargoDrone(){
+  let g=new ci,b=new Builder();
+  let shell=[.20,.23,.28],accent=[.98,.55,.12];
+  b.box(0,0,0,1.55,.78,2.7,shell,0);
+  b.box(0,.48,-.1,1.1,.24,1.9,C.dark,0);
+  b.box(0,.63,-.1,.8,.07,1.4,accent,.3);
+  b.box(0,-.05,1.42,1.0,.55,.28,C.dark,0);
+  for(let sx of[-1,1])b.ball(sx*.28,.02,1.58,.09,[.05,.06,.08],.8);
+  let motors=[[-1.65,-1.45],[1.65,-1.45],[-1.95,0],[1.95,0],[-1.65,1.45],[1.65,1.45]];
+  for(let[mx,mz]of motors){
+    b.tube([mx*.35,.18,mz*.35],[mx,.34,mz],.075,shell,0);
+    b.cyl(mx,.40,mz,.13,.20,10,C.dark,0,'y');
+    b.cyl(mx,.53,mz,.07,.08,8,accent,.25,'y')}
+  /* 吊舱货箱 */
+  for(let sx of[-1,1])for(let sz of[-1,1])
+    b.tube([sx*.62,-.36,sz*.95],[sx*.72,-.62,sz*1.02],.035,C.dark,0);
+  b.box(0,-1.12,0,1.55,1.0,2.25,accent,.08);
+  for(let i=-2;i<=2;i++)b.box(0,-1.12,i*.44,1.62,1.04,.09,[.82,.42,.08],.05);
+  b.box(0,-.60,0,1.62,.09,2.32,C.dark,0);
+  for(let sx of[-1,1]){
+    b.tube([sx*.72,-1.55,.85],[sx*.88,-1.78,1.0],.045,C.dark,0);
+    b.tube([sx*.72,-1.55,-.85],[sx*.88,-1.78,-1.0],.045,C.dark,0);
+    b.tube([sx*.88,-1.80,1.25],[sx*.88,-1.80,-1.25],.05,C.dark,0)}
+  b.ball(-1.95,.30,0,.09,[1,.12,.15],1.6);
+  b.ball(1.95,.30,0,.09,[.15,1,.35],1.6);
+  b.box(0,.22,-1.42,.5,.12,.06,[1,.95,.85],1.2);
+  g.add(b.build(vehMat));
+  let gim=new ci;gim.position.set(0,-.52,1.30);
+  let gb=new Builder();gb.ball(0,0,0,.17,C.dark,0,.9);
+  gb.cyl(0,0,.14,.10,.12,12,[.04,.05,.07],0,'z');
+  gb.ball(0,0,.21,.06,[.35,.65,.95],1.1);
+  gim.add(gb.build(vehMat));g.add(gim);
+  let rotors=[];
+  motors.forEach(([mx,mz],i)=>{
+    let pivot=new ci;pivot.position.set(mx,.58,mz);
+    let rb=new Builder();
+    rb.box(0,0,0,1.75,.025,.13,C.dark,0);
+    rb.box(0,0,0,.13,.025,1.75,C.dark,0);
+    rb.cyl(0,.02,0,.09,.07,8,accent,.3,'y');
+    pivot.add(rb.build(vehMat));
+    let db=new Builder();db.cyl(0,0,0,.90,.008,24,[.75,.82,.9],.14,'y');
+    let disc=db.build(glowMat);disc.visible=false;pivot.add(disc);
+    g.add(pivot);rotors.push({pivot,disc,dir:(i%2?1:-1),axis:'y'})});
+  let sb=new Builder();sb.ball(0,0,0,.07,[1,1,1],1.9);
+  let strobe=sb.build(glowMat);strobe.position.set(0,.72,-.9);g.add(strobe);
+  return{group:g,rotors,gimbal:gim,strobe}}
+function makeHelicopter(){
+  let g=new ci,b=new Builder();
+  let shell=[.72,.16,.14],accent=[.95,.92,.88];
+  b.box(0,0,.35,1.35,1.35,2.5,shell,.05);
+  b.box(0,.12,1.52,1.16,.92,.55,C.glass,.35);
+  b.box(0,-.52,1.28,1.2,.42,.8,shell,.05);
+  b.box(0,.78,.1,.95,.34,1.7,C.dark,0);
+  b.box(0,.30,-.95,1.38,.30,.16,accent,.15);
+  for(let sx of[-1,1]){
+    b.box(sx*.70,-.08,.75,.06,.62,.95,C.glass,.3);
+    b.cyl(sx*.42,.72,-.62,.15,.55,10,C.dark,0,'z')}
+  b.tube([0,.28,-.85],[0,.42,-3.35],.17,shell,.05);
+  b.box(0,.78,-3.38,.09,1.05,.55,shell,.08);
+  b.box(0,.30,-3.05,1.15,.07,.34,shell,.05);
+  b.cyl(0,1.02,.15,.11,.42,10,C.dark,0,'y');
+  for(let sx of[-1,1]){
+    b.tube([sx*.52,-.62,.95],[sx*.72,-1.06,1.05],.045,C.dark,0);
+    b.tube([sx*.52,-.62,-.45],[sx*.72,-1.06,-.55],.045,C.dark,0);
+    b.tube([sx*.72,-1.09,1.45],[sx*.72,-1.09,-.95],.055,C.dark,0)}
+  b.ball(-.72,.05,.9,.07,[1,.12,.15],1.6);
+  b.ball(.72,.05,.9,.07,[.15,1,.35],1.6);
+  b.box(0,.42,-3.68,.28,.10,.05,[1,.95,.85],1.2);
+  g.add(b.build(vehMat));
+  let gim=new ci;gim.position.set(0,-.78,1.35);
+  let gb=new Builder();gb.ball(0,0,0,.16,C.dark,0,.9);
+  gb.cyl(0,0,.13,.095,.12,12,[.04,.05,.07],0,'z');
+  gb.ball(0,0,.20,.055,[.35,.65,.95],1.1);
+  gim.add(gb.build(vehMat));g.add(gim);
+  let rotors=[];
+  let main=new ci;main.position.set(0,1.26,.15);
+  let rb=new Builder();
+  rb.box(0,0,0,7.8,.045,.34,C.dark,0);
+  rb.box(0,0,0,.34,.045,7.8,C.dark,0);
+  rb.cyl(0,.03,0,.20,.14,10,C.chrome,.25,'y');
+  main.add(rb.build(vehMat));
+  let db=new Builder();db.cyl(0,-.02,0,3.92,.008,36,[.75,.82,.9],.10,'y');
+  let disc=db.build(glowMat);disc.visible=false;main.add(disc);
+  g.add(main);rotors.push({pivot:main,disc,dir:1,axis:'y'});
+  let tail=new ci;tail.position.set(.16,.72,-3.38);
+  let tb=new Builder();
+  tb.box(0,0,0,.045,1.45,.16,C.dark,0);
+  tb.box(0,0,0,.045,.16,1.45,C.dark,0);
+  tail.add(tb.build(vehMat));
+  let td=new Builder();td.cyl(0,0,0,.74,.008,24,[.75,.82,.9],.10,'x');
+  let tdisc=td.build(glowMat);tdisc.visible=false;tail.add(tdisc);
+  g.add(tail);rotors.push({pivot:tail,disc:tdisc,dir:5,axis:'x'});
+  let sb=new Builder();sb.ball(0,0,0,.07,[1,1,1],1.9);
+  let strobe=sb.build(glowMat);strobe.position.set(0,1.38,-3.38);g.add(strobe);
+  return{group:g,rotors,gimbal:gim,strobe}}
+function craftState(home,cfg,name,icon){
+  return{x:W2(home.mx,home.my,0)[0],z:W2(home.mx,home.my,0)[2],y:cfg.groundY,
+    heading:home.hd,vx:0,vz:0,vy:0,pitch:0,roll:0,rotorSpeed:0,cam:'chase',
+    takingOff:false,landing:false,returnX:0,returnZ:0,returnHeading:0,
+    cfg,name,icon,gimbalAngle:-.35}}
+drone.cfg={vmax:22,boost:36,acc:22,yaw:1.9,groundY:DRONE_Y_GROUND,minY:DRONE_Y_MIN,camDist:10.5,rotor:58,tilt:.38,enterDist:7};
+drone.name='无人机';drone.icon='🛸';drone.gimbalAngle=-.35;
+let cargoM=makeCargoDrone(),heliM=makeHelicopter();
+let cargo=craftState({mx:788,my:530,hd:Math.PI},
+  {vmax:16,boost:26,acc:13,yaw:1.1,groundY:1.82,minY:2.9,camDist:17,rotor:34,tilt:.22,enterDist:12},
+  '运载无人机','📦');
+let heli=craftState({mx:858,my:530,hd:Math.PI},
+  {vmax:26,boost:40,acc:16,yaw:1.35,groundY:1.12,minY:2.5,camDist:16,rotor:22,tilt:.30,enterDist:12},
+  '直升机','🚁');
+cargoM.group.position.set(cargo.x,cargo.y,cargo.z);cargoM.group.rotation.y=cargo.heading;
+heliM.group.position.set(heli.x,heli.y,heli.z);heliM.group.rotation.y=heli.heading;
+vehGroup.add(cargoM.group);vehGroup.add(heliM.group);
+for(let[st,r]of[[cargo,3.4],[heli,3.0]]){
+  let[px,,pz]=W2(st.x/.8+640,st.z/.8+360,0),b=new Builder();
+  b.cyl(px,.035,pz,r,.07,32,[.20,.23,.27],0,'y');
+  b.cyl(px,.075,pz,r*.88,.02,32,[.98,.55,.12],.35,'y');
+  b.cyl(px,.09,pz,r*.78,.02,32,[.20,.23,.27],0,'y');
+  vehGroup.add(b.build(vehMat))}
+let labelCargo=document.createElement('div');labelCargo.className='vehName';
+labelCargo.textContent='📦 运载无人机';$('vehLabels').appendChild(labelCargo);
+let labelHeli=document.createElement('div');labelHeli.className='vehName';
+labelHeli.textContent='🚁 直升机';$('vehLabels').appendChild(labelHeli);
+let fpvM=makeDrone();fpvM.group.scale.setScalar(.62);
+{let nb=new Builder();for(let sx of[-1,1])for(let sz of[-1,1])nb.box(sx*.30,.10,sz*.30,.42,.05,.09,[.15,.95,.85],1.6,sx*sz*.78);fpvM.group.add(nb.build(glowMat))}
+let fpv=craftState({mx:822,my:543,hd:Math.PI},
+  {vmax:30,boost:50,acc:28,yaw:2.5,groundY:.32,minY:.9,camDist:8,rotor:95,tilt:.62,enterDist:7},
+  '穿越机','🏎');
+fpvM.group.position.set(fpv.x,fpv.y,fpv.z);fpvM.group.rotation.y=fpv.heading;
+vehGroup.add(fpvM.group);
+let labelFpv=document.createElement('div');labelFpv.className='vehName';
+labelFpv.textContent='🏎 穿越机';$('vehLabels').appendChild(labelFpv);
+let crafts=[
+  {id:'drone',key:'KeyF',state:drone,model:droneM,label:labelDrone},
+  {id:'cargo',key:'KeyG',state:cargo,model:cargoM,label:labelCargo},
+  {id:'heli',key:'KeyH',state:heli,model:heliM,label:labelHeli},
+  {id:'fpv',key:'KeyJ',state:fpv,model:fpvM,label:labelFpv}];
+let activeCraft=crafts[0];
+function craftDist(c){return Math.hypot(c.state.x-me.x,c.state.z-me.z)}
+function nearestCraft(){let best=null,bd=1e9;
+  for(let c of crafts){let d=craftDist(c);if(d<bd){bd=d;best=c}}
+  return{craft:best,dist:bd}}
 
 /* ---- 进出飞行 ---- */
 function droneDist(){return Math.hypot(drone.x-me.x,drone.z-me.z)}
-function enterDrone(){
-  if(me.mode!=='walk'||droneDist()>7)return false;
+function enterCraft(c){
+  if(me.mode!=='walk'||craftDist(c)>c.state.cfg.enterDist)return false;
+  activeCraft=c;drone=c.state;droneM=c.model;labelDrone=c.label;
   drone.returnX=me.x;drone.returnZ=me.z;drone.returnHeading=me.heading;
   me.mode='drone';me.veh=null;me.speed=0;
-  drone.landing=false;drone.takingOff=drone.y<DRONE_Y_MIN;
+  drone.landing=false;drone.takingOff=drone.y<drone.cfg.minY;
   drone.vx=drone.vz=drone.vy=0;
   me.camYaw=drone.heading+Math.PI;me.camPitch=.30; /* 相机落到机尾后 */
   startEngine(); /* 复用合成声浪作旋翼声，频率在 updateDrone 里调，可删 */
@@ -7122,14 +7366,16 @@ function enterDrone(){
 function exitDrone(){ /* F/按钮：原地自动降落，落稳后人回进入前位置 */
   if(me.mode!=='drone'||drone.landing)return false;
   drone.landing=true;drone.takingOff=false;hud();return true}
-function toggleDrone(){return me.mode==='drone'?exitDrone():enterDrone()}
+function enterDrone(){return enterCraft(crafts[0])}
+function toggleCraft(c){return me.mode==='drone'?(activeCraft===c?exitDrone():false):enterCraft(c)}
+function toggleDrone(){return me.mode==='drone'?exitDrone():enterCraft(nearestCraft().craft)}
 function toggleDroneCam(){
   if(me.mode!=='drone')return;
   drone.cam=drone.cam==='chase'?'fpv':'chase';
   droneM.group.visible=drone.cam!=='fpv'; /* 第一人称隐藏机身防挡镜头 */
   hud()}
 function finishLanding(){
-  drone.y=DRONE_Y_GROUND;drone.vx=drone.vz=drone.vy=0;
+  drone.y=drone.cfg.groundY;drone.vx=drone.vz=drone.vy=0;
   drone.pitch=drone.roll=0;drone.landing=false;
   droneM.group.visible=true;drone.cam='chase';
   droneM.group.position.set(drone.x,drone.y,drone.z);
@@ -7156,9 +7402,11 @@ function updateDrone(dt,time,fwd,side,shift){
   if(keys.has('ArrowUp'))fwd+=1;if(keys.has('ArrowDown'))fwd-=1;
   fwd=Math.max(-1,Math.min(1,fwd));side=Math.max(-1,Math.min(1,side));
   if(drone.landing){fwd=side=up=yawIn=0}
-  drone.heading+=yawIn*1.6*dt; /* 左转 heading 增大（hd=0 朝南，左=东，见 md） */
+  drone.heading+=yawIn*drone.cfg.yaw*dt; /* 左转 heading 增大 */
+  let gimIn=(keys.has('KeyR')||touchBtn.gimUp?1:0)-(keys.has('KeyT')||touchBtn.gimDown?1:0);
+  if(gimIn)drone.gimbalAngle=Math.max(-1.57,Math.min(.52,drone.gimbalAngle+gimIn*1.1*dt)); /* R抬头 T低头 -90..+30度 */
   let cs=Math.cos(drone.heading),sn=Math.sin(drone.heading);
-  let vmax=boost?24:14,acc=boost?26:16;
+  let vmax=boost?drone.cfg.boost:drone.cfg.vmax;
   /* 期望速度（机头系→世界系）+ 一阶逼近，松手自动悬停 */
   let wantVx=(sn*fwd-cs*side)*vmax,wantVz=(cs*fwd+sn*side)*vmax; /* 右向量=(-cs,sn)，摇杆/A-D右推往右飞 */
   let k=Math.min(1,dt*2.6);
@@ -7167,27 +7415,27 @@ function updateDrone(dt,time,fwd,side,shift){
   /* 高度：起飞自动爬到 1.2m；降落自动落到地面；其余 E/Q 控制并钳 1.2~180 */
   let wantVy=up*(boost?10:6);
   if(drone.takingOff){wantVy=Math.max(wantVy,2.4);
-    if(drone.y>=DRONE_Y_MIN)drone.takingOff=false}
+    if(drone.y>=drone.cfg.minY)drone.takingOff=false}
   if(drone.landing)wantVy=drone.y>4?-4.5:-2.0;
   drone.vy+=(wantVy-drone.vy)*Math.min(1,dt*3.2);
   drone.y+=drone.vy*dt;
   if(!drone.landing&&!drone.takingOff)
-    drone.y=Math.max(DRONE_Y_MIN,Math.min(DRONE_Y_MAX,drone.y));
-  if(drone.landing&&drone.y<=DRONE_Y_GROUND+.02){finishLanding();return}
+    drone.y=Math.max(drone.cfg.minY,Math.min(DRONE_Y_MAX,drone.y));
+  if(drone.landing&&drone.y<=drone.cfg.groundY+.02){finishLanding();return}
   /* 机身倾斜：按机头系速度分量，nose-down 为 rotation.x 正（见 md 推导） */
   let vFwd=drone.vx*sn+drone.vz*cs,vRight=-drone.vx*cs+drone.vz*sn;
-  let pT=Math.max(-.38,Math.min(.38,vFwd*.024));
-  let rT=-Math.max(-.38,Math.min(.38,vRight*.024));
+  let pT=Math.max(-drone.cfg.tilt,Math.min(drone.cfg.tilt,vFwd*.024));
+  let rT=-Math.max(-drone.cfg.tilt,Math.min(drone.cfg.tilt,vRight*.024));
   drone.pitch+=(pT-drone.pitch)*Math.min(1,dt*5);
   drone.roll+=(rT-drone.roll)*Math.min(1,dt*5);
   /* 旋翼/频闪/云台 */
-  let rotorT=me.mode==='drone'?58:0;
+  let rotorT=me.mode==='drone'?drone.cfg.rotor:0;
   drone.rotorSpeed+=(rotorT-drone.rotorSpeed)*Math.min(1,dt*1.8);
   for(let r of droneM.rotors){
-    r.pivot.rotation.y+=r.dir*drone.rotorSpeed*dt;
+    r.pivot.rotation[r.axis||'y']+=r.dir*drone.rotorSpeed*dt;
     r.disc.visible=drone.rotorSpeed>14}
   droneM.strobe.visible=me.mode==='drone'&&(time%1)<.09;
-  droneM.gimbal.rotation.x=-drone.pitch*.75; /* 云台补偿俯仰 */
+  droneM.gimbal.rotation.x=-drone.pitch*.75-drone.gimbalAngle; /* 云台角度+俯仰补偿 */
   droneM.group.position.set(drone.x,drone.y,drone.z);
   droneM.group.rotation.set(drone.pitch,drone.heading,drone.roll);
   /* me 跟随机体（区域识别/相机 target/狗距离都读 me.x/z；人物本体留在原地） */
@@ -7203,22 +7451,25 @@ function updateDrone(dt,time,fwd,side,shift){
 }
 /* 非飞行时每帧调用（tick 小改 3.3）：旋翼惯性停转 + 停放牌子定位 */
 function droneIdle(dt,time,camera){
-  if(me.mode==='drone')return;
-  drone.rotorSpeed+=(0-drone.rotorSpeed)*Math.min(1,dt*1.2);
-  for(let r of droneM.rotors){
-    r.pivot.rotation.y+=r.dir*drone.rotorSpeed*dt;
-    r.disc.visible=drone.rotorSpeed>14}
-  droneM.strobe.visible=false;
-  placeLabel(labelDrone,drone.x,drone.y+.85,drone.z,camera)}
+  for(let c of crafts){
+    if(me.mode==='drone'&&c===activeCraft)continue;
+    let st=c.state;
+    st.rotorSpeed+=(0-st.rotorSpeed)*Math.min(1,dt*1.2);
+    for(let r of c.model.rotors){
+      r.pivot.rotation[r.axis||'y']+=r.dir*st.rotorSpeed*dt;
+      r.disc.visible=st.rotorSpeed>8}
+    c.model.strobe.visible=false;
+    c.model.gimbal.rotation.x=-st.gimbalAngle;
+    placeLabel(c.label,st.x,st.y+st.cfg.groundY+.6,st.z,camera)}}
 /* 第一人称相机（tick 相机段调用，返回 true 表示已接管本帧相机） */
 function droneFpvCam(camera){
   if(me.mode!=='drone'||drone.cam!=='fpv')return false;
   let sn=Math.sin(drone.heading),cs=Math.cos(drone.heading);
   camera.position.set(drone.x+sn*.45,drone.y+.02,drone.z+cs*.45);
-  camera.lookAt(drone.x+sn*30,drone.y-.6-drone.pitch*14,drone.z+cs*30);
+  camera.lookAt(drone.x+sn*30,drone.y+Math.tan(drone.gimbalAngle)*30-drone.pitch*6,drone.z+cs*30);
   if(Math.abs(camera.fov-62)>.1){camera.fov=62;camera.updateProjectionMatrix()}
   return true}
-function droneState(){return{x:drone.x,z:drone.z,y:drone.y,heading:drone.heading,
+function droneState(){return{craft:activeCraft.id,name:drone.name,gimbalDeg:Math.round(drone.gimbalAngle*57.3),x:drone.x,z:drone.z,y:drone.y,heading:drone.heading,
   vx:drone.vx,vz:drone.vz,vy:drone.vy,speed:Math.hypot(drone.vx,drone.vz),
   cam:drone.cam,flying:me.mode==='drone',takingOff:drone.takingOff,
   landing:drone.landing,dist:droneDist()}}
@@ -7237,13 +7488,125 @@ for(let[btn,flag]of[[droneUpBtn,'up'],[droneDownBtn,'down']]){
   btn.addEventListener('pointerdown',ev=>{ev.preventDefault();touchBtn[flag]=true});
   btn.addEventListener('pointerup',()=>touchBtn[flag]=false);
   btn.addEventListener('pointercancel',()=>touchBtn[flag]=false)}
-$('vehBtns').append(droneBtn,droneUpBtn,droneDownBtn,droneCamBtn);
+let cargoBtn=document.createElement('button');cargoBtn.id='vehCargo';
+cargoBtn.textContent='📦 运载无人机 (G)';cargoBtn.onclick=()=>toggleCraft(crafts[1]);
+let heliBtn=document.createElement('button');heliBtn.id='vehHeli';
+heliBtn.textContent='🚁 直升机 (H)';heliBtn.onclick=()=>toggleCraft(crafts[2]);
+let gimUpBtn=document.createElement('button');gimUpBtn.id='vehGimUp';
+gimUpBtn.textContent='📷⬆ 摄像头 (R)';gimUpBtn.style.display='none';
+let gimDownBtn=document.createElement('button');gimDownBtn.id='vehGimDown';
+gimDownBtn.textContent='📷⬇ 摄像头 (T)';gimDownBtn.style.display='none';
+for(let[btn,flag]of[[gimUpBtn,'gimUp'],[gimDownBtn,'gimDown']]){
+  btn.addEventListener('pointerdown',ev=>{ev.preventDefault();touchBtn[flag]=true});
+  btn.addEventListener('pointerup',()=>touchBtn[flag]=false);
+  btn.addEventListener('pointercancel',()=>touchBtn[flag]=false)}
+let fpvBtn=document.createElement('button');fpvBtn.id='vehFpv';
+fpvBtn.textContent='🏎 穿越机 (J)';fpvBtn.onclick=()=>toggleCraft(crafts[3]);
+$('vehBtns').append(droneBtn,cargoBtn,heliBtn,fpvBtn,droneUpBtn,droneDownBtn,gimUpBtn,gimDownBtn,droneCamBtn);
+/* ===== 召唤载具 ===== */
+let summonPanel=document.createElement('div');summonPanel.id='vehSummon';
+summonPanel.style.cssText='position:absolute;right:12px;bottom:96px;width:min(300px,86vw);max-height:62vh;overflow:auto;background:rgba(14,24,36,.94);border:1px solid #ffffff33;border-radius:18px;padding:12px;display:none;pointer-events:auto;z-index:45';
+summonPanel.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;margin:2px 4px 10px">召唤载具 <span style="float:right;cursor:pointer" id="vehSummonClose">✕</span></div><div id="vehSummonList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>';
+ui.appendChild(summonPanel);
+function summonTo(x,z,heading){
+  let px=me.x+Math.sin(me.heading)*8,pz=me.z+Math.cos(me.heading)*8;
+  [px,pz]=collide(px,pz,1.2);return[px,pz,me.heading]}
+function summonVehicle(v){
+  if(me.mode==='drive')exitVehicle();
+  if(me.mode!=='walk')return false;
+  let[px,pz,hd]=summonTo();v.x=px;v.z=pz;v.heading=hd;v.speed=0;
+  v.group.position.set(px,0,pz);v.group.rotation.y=hd;
+  summonPanel.style.display='none';return true}
+function summonCraft(c){
+  if(me.mode==='drive')exitVehicle();
+  if(me.mode!=='walk')return false;
+  let[px,pz,hd]=summonTo();let st=c.state;
+  st.x=px;st.z=pz;st.y=st.cfg.groundY;st.heading=hd;st.vx=st.vz=st.vy=0;
+  st.pitch=0;st.roll=0;st.landing=false;st.takingOff=false;
+  c.model.group.position.set(px,st.y,pz);c.model.group.rotation.set(0,hd,0);
+  summonPanel.style.display='none';return true}
+function buildSummonList(){
+  let list=$('vehSummonList');list.innerHTML='';
+  let seen={};
+  let add=(label,fn)=>{let btn=document.createElement('button');
+    btn.textContent=label;
+    btn.style.cssText='height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-size:14px;cursor:pointer;padding:0 6px';
+    btn.onclick=fn;list.appendChild(btn)};
+  for(let v of vehicles){if(seen[v.name])continue;seen[v.name]=1;
+    add(v.name,()=>summonVehicle(v))}
+  for(let c of crafts)add(c.state.name,()=>summonCraft(c));
+}
+let summonBtn=document.createElement('button');summonBtn.id='vehSummonBtn';
+summonBtn.textContent='✨ 召唤载具 (V)';
+summonBtn.onclick=()=>{buildSummonList();
+  summonPanel.style.display=summonPanel.style.display==='block'?'none':'block'};
+$('vehBtns').appendChild(summonBtn);
+/* ===== 录像（canvas 录制，停止自动下载） ===== */
+let recBtn=document.createElement('button');recBtn.id='vehRec';
+recBtn.textContent='⏺ 录像 (L)';
+let mediaRec=null,recChunks=[],recT0=0,recTimer=null;
+function toggleRecord(){
+  if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return true}
+  let cv=document.querySelector('canvas');
+  if(!cv||!cv.captureStream||typeof MediaRecorder==='undefined'){
+    recBtn.textContent='⏺ 此浏览器不支持录像';return false}
+  let stream=cv.captureStream(60);
+  let mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']
+    .find(m=>MediaRecorder.isTypeSupported(m))||'';
+  mediaRec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12000000}:{});
+  recChunks=[];
+  mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  mediaRec.onstop=()=>{
+    clearInterval(recTimer);
+    let type=mediaRec.mimeType||'video/webm';
+    let blob=new Blob(recChunks,{type});
+    let a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='青幼3D录像-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+(type.includes('mp4')?'.mp4':'.webm');
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    recBtn.textContent='⏺ 录像 (L)';mediaRec=null};
+  mediaRec.start(500);recT0=Date.now();
+  recTimer=setInterval(()=>{let s=Math.floor((Date.now()-recT0)/1000);
+    recBtn.textContent='⏹ 停止录像 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+  recBtn.textContent='⏹ 停止录像 0:00';return true}
+recBtn.onclick=()=>toggleRecord();
+$('vehBtns').appendChild(recBtn);
+
+summonPanel.querySelector('#vehSummonClose').onclick=()=>summonPanel.style.display='none';
+/* ===== 坦克开炮 ===== */
+let shells=[];
+function fireTank(){
+  if(me.mode!=='drive'||!me.veh||me.veh.kind!=='tank')return false;
+  let v=me.veh,ty=v.heading+(v.turretYaw||0),pitch=v.barrelPitch||0;
+  let mx=v.x+Math.sin(ty)*4.6,mz=v.z+Math.cos(ty)*4.6,my=1.78+Math.sin(pitch)*3.4;
+  let b=new Builder();b.ball(0,0,0,.16,[1,.62,.15],2.2);
+  let m=b.build(glowMat);m.position.set(mx,my,mz);vehGroup.add(m);
+  shells.push({m,x:mx,y:my,z:mz,vx:Math.sin(ty)*46*Math.cos(pitch),
+    vz:Math.cos(ty)*46*Math.cos(pitch),vy:Math.sin(pitch)*46,life:0});
+  v.speed-=Math.sign(v.speed||1)*.4;return true}
+function updateShells(dt){
+  for(let i=shells.length-1;i>=0;i--){let s=shells[i];s.life+=dt;
+    s.vy-=9.8*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+    s.m.position.set(s.x,s.y,s.z);
+    if(s.y<.12||s.life>5){vehGroup.remove(s.m);shells.splice(i,1)}}}
+let fireBtn=document.createElement('button');fireBtn.id='vehFire';
+fireBtn.textContent='💥 开炮 (X)';fireBtn.style.display='none';
+fireBtn.onclick=()=>fireTank();
+$('vehBtns').appendChild(fireBtn);
+
 /* F/C 键：核心 keydown 未占用 KeyF/KeyC（已核对），本段自注册即可；
  * E/Q/方向键只进 keys 集合由 updateDrone 读，E 的冲突在核心 keydown 改（md 3.1）。 */
 window.addEventListener('keydown',ev=>{
   if(!me.on)return;
   if(ev.target&&ev.target.closest&&ev.target.closest('input,textarea'))return;
-  if(ev.code==='KeyF'){toggleDrone();ev.preventDefault()}
+  if(ev.code==='KeyF'){toggleCraft(crafts[0]);ev.preventDefault()}
+  if(ev.code==='KeyG'){toggleCraft(crafts[1]);ev.preventDefault()}
+  if(ev.code==='KeyH'){toggleCraft(crafts[2]);ev.preventDefault()}
+  if(ev.code==='KeyJ'){toggleCraft(crafts[3]);ev.preventDefault()}
+  if(ev.code==='KeyL'){toggleRecord();ev.preventDefault()}
+  if(ev.code==='KeyV'){summonBtn.onclick();ev.preventDefault()}
+  if(ev.code==='KeyX'){fireTank();ev.preventDefault()}
   if(ev.code==='KeyC'){toggleDroneCam();ev.preventDefault()}
   if(['KeyQ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.code))
     ev.preventDefault()});
@@ -7261,17 +7624,66 @@ function placeLabel(el,x,y,z,camera){
   el.style.left=((v.x*.5+.5)*innerWidth)+'px';
   el.style.top=((-v.y*.5+.5)*innerHeight)+'px'}
 function seatPose(avatar,veh,seat,dt,time){
-  let side=seat===0?-.46:.46;
-  let lx=veh.kind==='ebike'||veh.kind==='bike'?0:side;
-  let lz=veh.kind==='ebike'?-.25:veh.kind==='bike'?-.18:.02;
+  /* 驾驶坐姿：按车型对座椅位，animate 后再摆四肢防被站姿覆盖 */
+  let seatMap={bus:[-.62,3.55,.62],forklift:[0,.12,.55],sweeper:[-.42,.95,.42],tank:[-.42,-.80,1.05],
+    ebike:[0,-.25,.30],bike:[0,-.18,.28]};
+  let sm=seatMap[veh.kind]||[seat===0?-.46:.46,.02,.16];
+  let lx=sm[0],lz=sm[1];
   let cs=Math.cos(veh.heading),sn=Math.sin(veh.heading);
-  avatar.root.position.set(veh.x+lx*cs+lz*sn,veh.kind==='bike'?.28:veh.kind==='ebike'?.30:.18,
-    veh.z-lx*sn+lz*cs);
+  avatar.root.position.set(veh.x+lx*cs+lz*sn,sm[2],veh.z-lx*sn+lz*cs);
   avatar.root.rotation.y=veh.heading;
+  avatar.root.scale.setScalar(veh.kind==='bus'?.98:.96);
+  avatar.animate({dt,time,speed:0,phase:0,wave:false,heading:veh.heading});
   if(avatar.parts){let p=avatar.parts;
-    if(p.legL)p.legL.rotation.x=-1.35;if(p.legR)p.legR.rotation.x=-1.35;
-    if(p.armL)p.armL.rotation.x=-.7;if(p.armR)p.armR.rotation.x=-.7}
-  avatar.animate({dt,time,speed:0,phase:0,wave:false,heading:veh.heading})}
+    if(p.legL)p.legL.rotation.x=-1.48;if(p.legR)p.legR.rotation.x=-1.48;
+    if(p.armL){p.armL.rotation.x=-1.08;p.armL.rotation.z=.20}
+    if(p.armR){p.armR.rotation.x=-1.08;p.armR.rotation.z=-.20}}}
+
+/* ===== NPC 学生（沿校园路线散步） ===== */
+let NPC_ROUTES=[
+ [[800,612],[800,528],[848,528],[848,612]],
+ [[886,632],[886,452],[872,452],[872,632]],
+ [[702,612],[702,505],[758,505],[758,612]],
+ [[655,232],[852,232],[852,262],[655,262]],
+ [[952,402],[1052,402],[1052,252],[952,252]],
+ [[822,645],[770,645],[770,600],[875,600],[875,645]]];
+let NPC_DEFS=[
+ ['小明','#3f8cff','m'],['小红','#ff5e7a','f'],['阿哲','#22b573','m'],['小雨','#9b6bff','f'],
+ ['大鹏','#ff8c42','m'],['小雪','#38c6d9','f'],['子涵','#f2c94c','f'],['浩然','#2f6fed','m'],
+ ['欣怡','#ff7ab6','f'],['天宇','#00a88f','m'],['佳宁','#e4572e','f'],['一诺','#7b3ff2','f'],
+ ['子墨','#4a6fa5','m'],['思远','#8a9a5b','m']];
+let npcs=NPC_DEFS.map((d,i)=>{
+  let route=NPC_ROUTES[i%NPC_ROUTES.length];
+  let seg=i%route.length,next=route[(seg+1)%route.length],cur=route[seg];
+  let t=((i*37)%70)/100;
+  let mx=cur[0]+(next[0]-cur[0])*t,my=cur[1]+(next[1]-cur[1])*t;
+  let w=W2(mx,my,0);
+  let avatar=makeAvatar(d[0],d[1],d[2]);
+  avatar.root.position.set(w[0],0,w[2]);vehGroup.add(avatar.root);
+  let label=document.createElement('div');label.className='vehName';
+  label.textContent=d[0];label.style.opacity='.85';$('vehLabels').appendChild(label);
+  return{name:d[0],avatar,label,route,seg:(seg+1)%route.length,
+    x:w[0],z:w[2],heading:0,phase:i*1.7,speed:1.15+((i*29)%60)/100,wait:0}});
+function updateNpcs(dt,time,camera){
+  for(let n of npcs){
+    let target=n.route[n.seg],tw=W2(target[0],target[1],0);
+    let dx=tw[0]-n.x,dz=tw[2]-n.z,dist=Math.hypot(dx,dz);
+    if(dist<1.2){n.seg=(n.seg+1)%n.route.length}
+    else{
+      let want=Math.atan2(dx,dz);
+      let dh=((want-n.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
+      n.heading+=dh*Math.min(1,dt*4);
+      n.x+=Math.sin(n.heading)*n.speed*dt;
+      n.z+=Math.cos(n.heading)*n.speed*dt;
+      [n.x,n.z]=collide(n.x,n.z,.45);
+      n.phase+=dt*n.speed*2.6}
+    n.avatar.root.position.set(n.x,0,n.z);
+    n.avatar.root.rotation.y=n.heading;
+    n.avatar.animate({dt,time,speed:n.speed,phase:n.phase,wave:false,heading:n.heading});
+    if(camera&&Math.hypot(camera.position.x-n.x,camera.position.z-n.z)<75)
+      placeLabel(n.label,n.x,2.15,n.z,camera);
+    else n.label.style.display='none'}}
+
 function tick(dt,camera,orbit){
   vehTime.value+=dt;
   let time=vehTime.value;
@@ -7289,7 +7701,14 @@ function tick(dt,camera,orbit){
       for(let f of v.flames){f.visible=!!on;
         if(on)f.scale.set(1,1,.8+Math.random()*.7+Math.abs(v.speed)*.02)}}}
   lastCam=camera;
-  updateDog(dt,time,camera);droneIdle(dt,time,camera);
+  updateDog(dt,time,camera);droneIdle(dt,time,camera);updateNpcs(dt,time,camera);updateShells(dt);
+  if(me.mode==='drive'&&me.veh&&me.veh.kind==='tank'){let v=me.veh;
+    if(keys.has('ArrowLeft'))v.turretYaw+=dt*.9;
+    if(keys.has('ArrowRight'))v.turretYaw-=dt*.9;
+    if(keys.has('ArrowUp'))v.barrelPitch=Math.min(.42,(v.barrelPitch||0)+dt*.5);
+    if(keys.has('ArrowDown'))v.barrelPitch=Math.max(-.08,(v.barrelPitch||0)-dt*.5);
+    if(v.turret)v.turret.rotation.y=v.turretYaw;
+    if(v.barrel)v.barrel.rotation.x=-v.barrelPitch}
   if(regionBannerT>0){regionBannerT-=dt;
     if(regionBannerT<=0)$('vehRegion').classList.remove('show')}
   if(regionHi){regionHiT-=dt;if(regionHiT<=0){vehGroup.remove(regionHi);regionHi=null}}
@@ -7317,7 +7736,7 @@ function tick(dt,camera,orbit){
       [me.x,me.z]=collide(me.x,me.z,.45);
       me.phase+=dt*me.speed*2.6}
     me.avatar.root.position.set(me.x,0,me.z);
-    me.avatar.root.rotation.y=me.heading;
+    me.avatar.root.rotation.y=me.heading;me.avatar.root.scale.setScalar(1);
     if(me.avatar.parts&&me.avatar.parts.legL&&Math.abs(me.avatar.parts.legL.rotation.x)>1.2){
       me.avatar.parts.legL.rotation.x=0;me.avatar.parts.legR.rotation.x=0;
       me.avatar.parts.armL.rotation.x=0;me.avatar.parts.armR.rotation.x=0}
@@ -7335,7 +7754,7 @@ function tick(dt,camera,orbit){
       if(keys.has('Space'))v.speed-=v.speed*Math.min(1,dt*3.2);
       v.speed=Math.max(-6,Math.min(vmax,v.speed));
       if(Math.abs(v.speed)<.04&&!fwd)v.speed=0;
-      let steerMax=v.kind==='bike'?.75:v.kind==='ebike'?.65:.52;
+      let steerMax=v.kind==='bike'?.75:v.kind==='ebike'?.65:v.kind==='bus'?.36:v.kind==='forklift'?.68:v.kind==='sweeper'?.46:v.kind==='tank'?.42:.52;
       v.steer+=((-side*steerMax)-v.steer)*Math.min(1,dt*7);
       if(Math.abs(v.speed)>.05){
         let turn=v.steer*Math.max(.5,Math.min(1,Math.abs(v.speed)/6))*1.55*(v.speed<0?-1:1);
@@ -7343,7 +7762,7 @@ function tick(dt,camera,orbit){
       v.x+=Math.sin(v.heading)*v.speed*dt;
       v.z+=Math.cos(v.heading)*v.speed*dt;
       let ox=v.x,oz=v.z;
-      [v.x,v.z]=collide(v.x,v.z,v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.15:.65);
+      [v.x,v.z]=collide(v.x,v.z,v.kind==='bus'?2.1:v.kind==='tank'?1.7:v.kind==='sweeper'?1.35:v.kind==='forklift'?1.0:v.kind==='car'||v.kind==='war'||v.kind==='j8'?1.15:.65);
       if(me.hitWall){v.speed*=.88;if(fwd>0&&v.speed<1.6)v.speed=1.6;if(fwd<0&&v.speed>-1.6)v.speed=-1.6}
       me.x=v.x;me.z=v.z;me.heading=v.heading;
       if(eng){let f=55+Math.abs(v.speed)*7+(nitro?60:0);
@@ -7377,17 +7796,24 @@ function tick(dt,camera,orbit){
   /* 上车提示 */
   let pr=$('vehPrompt');
   if(me.mode==='walk'){let{veh,dist}=nearestVehicle();
-    if(droneDist()<7){pr.style.display='block';
-      pr.textContent='按 F 飞无人机 🛸'}
-    else if(veh&&dist<7){pr.style.display='block';
+    let nc=nearestCraft();
+    if(nc.dist<nc.craft.state.cfg.enterDist){pr.style.display='block';
+      pr.textContent=`按 ${nc.craft.key.slice(3)} 飞${nc.craft.state.name} ${nc.craft.state.icon}`}
+    else if(veh&&dist<(veh.kind==='bus'?11:veh.kind==='tank'?10:7.5)){pr.style.display='block';
       pr.textContent=`按 E 上车 · ${veh.name}`}
     else pr.style.display='none';
     $('vehEnter').textContent='上车 (E)'}
   else if(me.mode==='drone'){pr.style.display='block';
-    pr.textContent=drone.landing?'🛸 降落中…':'WASD 移动 · E升/Q降 · ←→转向 · C相机 · F降落'}
+    pr.textContent=drone.landing?drone.icon+' 降落中…':'WASD 移动 · E升/Q降 · ←→转向 · R/T摄像头 · C相机 · F/G/H降落'}
   else{pr.style.display='none';$('vehEnter').textContent='下车 (E)'}
   $('vehEnter').style.display=me.mode==='drone'?'none':'block';
-  droneBtn.textContent=me.mode==='drone'?'🛸 降落 (F)':'🛸 无人机 (F)';
+  fireBtn.style.display=(me.mode==='drive'&&me.veh&&me.veh.kind==='tank')?'block':'none';
+  droneBtn.textContent=me.mode==='drone'&&activeCraft===crafts[0]?'🛸 降落 (F)':'🛸 无人机 (F)';
+  cargoBtn.textContent=me.mode==='drone'&&activeCraft===crafts[1]?'📦 降落 (G)':'📦 运载无人机 (G)';
+  heliBtn.textContent=me.mode==='drone'&&activeCraft===crafts[2]?'🚁 降落 (H)':'🚁 直升机 (H)';
+  fpvBtn.textContent=me.mode==='drone'&&activeCraft===crafts[3]?'🏎 降落 (J)':'🏎 穿越机 (J)';
+  gimUpBtn.style.display=me.mode==='drone'?'block':'none';
+  gimDownBtn.style.display=me.mode==='drone'?'block':'none';
   droneUpBtn.style.display=me.mode==='drone'?'block':'none';
   droneDownBtn.style.display=me.mode==='drone'?'block':'none';
   droneCamBtn.style.display=me.mode==='drone'?'block':'none';
@@ -7399,8 +7825,8 @@ function tick(dt,camera,orbit){
   if(!droneFpvCam(camera)){
   let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
     :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
-  let dist=me.mode==='drone'?10.5
-    :me.mode==='walk'?7.5:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
+  let dist=me.mode==='drone'?drone.cfg.camDist
+    :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?13.5:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
   if(me.mode==='drive'&&Math.abs(me.veh.speed)>3&&!dragId){
     let dh=((me.veh.heading+Math.PI-me.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
     me.camYaw+=dh*Math.min(1,dt*1.7)}
@@ -7427,7 +7853,7 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
     veh:me.veh?me.veh.id:null,vehSpeed:me.veh?me.veh.speed:0,
     remotes:[...remotes.values()].map(r=>({id:r.id,name:r.name,x:r.x,z:r.z,
       vehIdx:r.vehIdx,seat:r.seat,speed:r.speed})),
-    region:curRegion?curRegion.name:null,dogState:dog.state,drone:droneState(),fleet:vehicles.map(v=>({id:v.id,kind:v.kind,x:v.x,z:v.z,heading:v.heading,
+    region:curRegion?curRegion.name:null,dogState:dog.state,drone:droneState(),npcs:npcs.map(n=>({name:n.name,x:n.x,z:n.z})),fleet:vehicles.map(v=>({id:v.id,kind:v.kind,x:v.x,z:v.z,heading:v.heading,
       speed:v.speed,driver:v.driver})),triangles:triCount,ws:wsState}),
   teleport:(mx,my)=>{let w=W2(mx,my,0);me.x=w[0];me.z=w[2];sendPos(true)},
   setKeys:(arr)=>{keys.clear();(arr||[]).forEach(k=>keys.add(k))},
@@ -7445,7 +7871,7 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
     let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
       :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
     let dist=me.mode==='drone'?10.5
-      :me.mode==='walk'?7.5:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
+      :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?13.5:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
     lastCam.position.set(target.x+Math.sin(me.camYaw)*Math.cos(me.camPitch)*dist,
       target.h+Math.sin(me.camPitch)*dist,
       target.z+Math.cos(me.camYaw)*Math.cos(me.camPitch)*dist);
