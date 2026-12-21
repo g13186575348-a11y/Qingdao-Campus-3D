@@ -7802,6 +7802,7 @@ function updateGta(dt){
   /* 真实地图：校园总图俯视图（qdCampusView），坐标 u=(mx-145)/1024 v=(my-16)/680 */
   let mapImg=document.getElementById('qdCampusView');
   if(mapImg&&mapImg.loading==='lazy')mapImg.loading='eager';
+  if(mapImg&&mapImg.loading==='lazy')mapImg.loading='eager';
   if(mapImg&&mapImg.complete&&mapImg.naturalWidth){
     let iw=mapImg.naturalWidth,ih=mapImg.naturalHeight;
     let sw=viewW/1024*iw,sh=(viewW*H/W)/680*ih;
