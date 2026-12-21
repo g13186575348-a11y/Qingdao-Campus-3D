@@ -8192,12 +8192,30 @@ function adminLabel(){adminBtn.textContent=isAdmin?'🛡️ 管理员·已解锁
 adminLabel();
 adminBtn.onclick=async()=>{
   if(isAdmin){
-    let act=prompt('管理员操作：输入 add 新增标记 / reset 恢复默认地名 / logout 退出','add');
-    if(act==='logout'){isAdmin=false;sessionStorage.removeItem('qdAdmin');adminLabel();buildPins();toast('已退出管理员')}
-    else if(act==='reset'){localStorage.removeItem('qdPins');location.reload()}
-    else if(act==='add'){let name=prompt('新标记名称');if(!name)return;
+    let act=prompt('管理员全改菜单，输入编号:\n1 新增地名标记\n2 改现金\n3 改通缉星\n4 改当前车速度\n5 改NPC名字\n6 改载具名字\n7 开关圣诞/画质/标记\n8 恢复默认地名\n9 退出管理员','1');
+    if(act==='9'){isAdmin=false;sessionStorage.removeItem('qdAdmin');adminLabel();buildPins();toast('已退出管理员')}
+    else if(act==='8'){localStorage.removeItem('qdPins');location.reload()}
+    else if(act==='1'){let name=prompt('新标记名称');if(!name)return;
       let pm=M2(me.x,me.z);PLACE_PINS.push([name.trim(),Math.round(pm[0]),Math.round(pm[1])]);
       savePins();buildPins();toast('📍 已在当前位置新增 '+name)}
+    else if(act==='2'){let v=prompt('现金金额',gta.cash);if(v!==null){gta.cash=Math.max(0,parseInt(v)||0);toast('💵 现金 $'+gta.cash)}}
+    else if(act==='3'){let v=prompt('通缉星 0-5',gta.wanted);if(v!==null){gta.wanted=Math.min(5,Math.max(0,parseInt(v)||0));toast('⭐ 通缉 '+gta.wanted+' 星')}}
+    else if(act==='4'){if(!curVeh){toast('先上车再改车速')}else{
+      let v=prompt(curVeh.name+' 最高速度 m/s',curVeh.max);
+      if(v!==null){curVeh.max=Math.max(1,parseFloat(v)||curVeh.max);toast('🚗 '+curVeh.name+' 极速 '+curVeh.max+' m/s')}}}
+    else if(act==='5'){let list=npcs.map((n,i)=>i+' '+n.name).join('\n');
+      let i=prompt('改哪个NPC？输入编号:\n'+list,'0');
+      if(i!==null&&npcs[+i]){let name=prompt('新名字',npcs[+i].name);
+        if(name){npcs[+i].name=name.trim();npcs[+i].label.textContent=name.trim();toast('🧑 已改名 '+name)}}}
+    else if(act==='6'){let list=fleet.map((v,i)=>i+' '+v.name).slice(0,30).join('\n');
+      let i=prompt('改哪个载具？输入编号:\n'+list,'0');
+      if(i!==null&&fleet[+i]){let name=prompt('新名字',fleet[+i].name);
+        if(name){fleet[+i].name=name.trim();toast('🚗 已改名 '+name)}}}
+    else if(act==='7'){let t=prompt('开关：xmas圣诞 / ue5画质 / pins标记','xmas');
+      if(t==='xmas')document.getElementById('xmas')?.click();
+      else if(t==='ue5')ue5Btn.click();
+      else if(t==='pins')pinsBtn.click();
+      toast('✅ 开关已切换')}
     return}
   let key=prompt('输入管理员密钥');
   if(!key)return;
