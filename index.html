@@ -6747,6 +6747,8 @@ ui.innerHTML=`
 body.uiHidden #vehBtns,body.uiHidden #brand,body.uiHidden #tools,
 body.uiHidden #qdTop,body.uiHidden #vehHud,body.uiHidden #vehSpeed,
 body.uiHidden #hint,body.uiHidden #compass,body.uiHidden #gtaHud{display:none!important}
+#qdPlanOpen{display:none!important}
+#qdPlanOpen{display:none!important} /* 只留小地图一个地图 */
 #vehUiToggle{position:fixed;right:14px;bottom:22px;z-index:60;width:52px;height:52px;
   border-radius:50%;font-size:21px;cursor:pointer;color:#fff;
   background:linear-gradient(135deg,rgba(255,255,255,.36),rgba(255,255,255,.10) 50%,rgba(160,210,255,.16));
@@ -7755,9 +7757,8 @@ gtaHud.innerHTML='<canvas id="gtaMap" width="112" height="112" style="border-rad
  +'<div id="gtaCash" style="position:absolute;left:4px;top:-62px;color:#7dff9a;font-size:19px;font-weight:800;text-shadow:0 2px 8px #000a"></div>';
 document.body.appendChild(gtaHud);
 let gtaMapBig=false;
-gtaHud.onclick=()=>{gtaMapBig=!gtaMapBig;let cv=document.getElementById('gtaMap');
-  cv.width=gtaMapBig?300:112;cv.height=gtaMapBig?300:112;
-  cv.style.borderRadius=gtaMapBig?'22px':'50%';gta.mapT=1};
+gtaHud.onclick=()=>{let atlas=document.getElementById('qdAtlasMap');
+  if(atlas&&atlas.showModal&&!atlas.open)atlas.showModal()};
 let gta={wanted:0,cash:1280,mission:0,missionT:0,mapT:0,distAcc:0,lastX:0,lastZ:0};
 let GTA_MISSIONS=[
  ['去图书馆门口',822,470,200],['去田径场',990,305,300],['去南校门',822,655,200],
@@ -7800,6 +7801,7 @@ function updateGta(dt){
   let px=mx=>CX+(mx-pm[0])*scale, py=my=>CY+(my-pm[1])*scale;
   /* 真实地图：校园总图俯视图（qdCampusView），坐标 u=(mx-145)/1024 v=(my-16)/680 */
   let mapImg=document.getElementById('qdCampusView');
+  if(mapImg&&mapImg.loading==='lazy')mapImg.loading='eager';
   if(mapImg&&mapImg.complete&&mapImg.naturalWidth){
     let iw=mapImg.naturalWidth,ih=mapImg.naturalHeight;
     let sw=viewW/1024*iw,sh=(viewW*H/W)/680*ih;
