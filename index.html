@@ -7759,28 +7759,23 @@ function updateGta(dt){
   ctx.save();
   if(gtaMapBig){ctx.beginPath();ctx.roundRect(0,0,W,H,22);ctx.clip()}
   else{ctx.beginPath();ctx.arc(CX,CY,CX-1,0,6.29);ctx.clip()}
-  ctx.fillStyle='rgba(226,238,228,.92)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#c4d7ce';ctx.fillRect(0,0,W,H);
   let pm=M2(me.x,me.z);
-  let scale=gtaMapBig?.42:.5;
+  let viewW=gtaMapBig?760:280;
+  let scale=W/viewW;
   let px=mx=>CX+(mx-pm[0])*scale, py=my=>CY+(my-pm[1])*scale;
-  /* 真实校园：草地/道路/田径场/广场 */
-  ctx.fillStyle='#bfe3c0';ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='#f4f1e6';ctx.lineCap='round';
-  let roads=[[[822,680],[822,60]],[[640,632],[960,632]],[[640,632],[640,120]],[[886,632],[886,120]],
-    [[640,250],[960,250]],[[760,530],[886,530]],[[700,450],[886,450]]];
-  for(let r of roads){ctx.lineWidth=gtaMapBig?9:6;ctx.beginPath();
-    ctx.moveTo(px(r[0][0]),py(r[0][1]));ctx.lineTo(px(r[1][0]),py(r[1][1]));ctx.stroke()}
-  ctx.fillStyle='#e8e2d2';ctx.beginPath();
-  ctx.ellipse(px(822),py(565),58*scale,42*scale,0,0,6.29);ctx.fill();
-  ctx.fillStyle='#d96b4f';ctx.beginPath();
-  ctx.ellipse(px(993),py(305),82*scale,80*scale,0,0,6.29);ctx.fill();
-  ctx.fillStyle='#7ec850';ctx.beginPath();
-  ctx.ellipse(px(993),py(305),52*scale,50*scale,0,0,6.29);ctx.fill();
-  /* 建筑（真实包围盒） */
-  for(let o of obstacles){ctx.fillStyle='rgba(120,140,160,.88)';
-    ctx.fillRect(px(o[0]),py(o[1]),(o[2]-o[0])*scale,(o[3]-o[1])*scale);
-    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;
-    ctx.strokeRect(px(o[0]),py(o[1]),(o[2]-o[0])*scale,(o[3]-o[1])*scale)}
+  /* 真实地图：校园总图俯视图（qdCampusView），坐标 u=(mx-145)/1024 v=(my-16)/680 */
+  let mapImg=document.getElementById('qdCampusView');
+  if(mapImg&&mapImg.complete&&mapImg.naturalWidth){
+    let iw=mapImg.naturalWidth,ih=mapImg.naturalHeight;
+    let sw=viewW/1024*iw,sh=(viewW*H/W)/680*ih;
+    let sx=(pm[0]-145)/1024*iw-sw/2,sy=(pm[1]-16)/680*ih-sh/2;
+    ctx.filter='contrast(1.15) saturate(1.11) brightness(.98)';
+    ctx.drawImage(mapImg,sx,sy,sw,sh,0,0,W,H);
+    ctx.filter='none'}
+  else{ctx.fillStyle='#bfe3c0';ctx.fillRect(0,0,W,H);
+    for(let o of obstacles){ctx.fillStyle='rgba(120,140,160,.88)';
+      ctx.fillRect(px(o[0]),py(o[1]),(o[2]-o[0])*scale,(o[3]-o[1])*scale)}}
   if(gtaMapBig){ctx.fillStyle='#234';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
     let names=[['图书馆',822,463],['教学楼',640,450],['学生公寓',792,133],['田径场',993,305],
       ['南校门',822,662],['北校门',822,52],['中央广场',822,565],['实训楼',285,445],['餐厅',632,182]];
