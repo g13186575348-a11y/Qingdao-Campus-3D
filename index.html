@@ -7043,7 +7043,9 @@ ui.innerHTML=`
 #vehUi .go{width:100%;height:48px;border-radius:14px;border:0;background:linear-gradient(135deg,#ff8c42,#ff5e7a);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
 #vehUi .look{width:100%;height:40px;border-radius:12px;border:0;background:none;color:#9fc;font-size:14px;cursor:pointer;margin-top:6px}
 #vehHud{position:absolute;left:12px;top:76px;background:rgba(16,26,36,.78);color:#fff;border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.5;pointer-events:none;display:none}
-#vehBtns{position:absolute;right:12px;bottom:96px;display:none;flex-direction:column;gap:9px;align-items:flex-end}
+#vehBtns{position:absolute;right:12px;bottom:186px;display:none;flex-direction:column;gap:9px;align-items:flex-end;max-height:52vh;overflow-y:auto;scrollbar-width:none;padding:2px}
+#vehEnter{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));z-index:65;min-width:128px;height:64px;border-radius:32px;font-size:18px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+@media(max-width:900px){#vehBtns{bottom:calc(186px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));max-height:40vh;gap:7px}#vehBtns button{min-width:96px;height:44px;font-size:13px;padding:0 12px}#vehDrone{order:-6}#vehCargo{order:-5}#vehHeli{order:-4}#vehFpv{order:-3}#vehToDrone{order:-2}#vehRec{order:-1}#vehJoy{left:calc(14px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom));width:112px;height:112px}#vehHud{font-size:12px;max-width:56vw}#vehPrompt{bottom:calc(92px + env(safe-area-inset-bottom));font-size:13px;max-width:52vw;white-space:normal;text-align:center}#vehSpeed{top:64px;font-size:12px;padding:5px 9px}#vehSpeed b{font-size:17px}}@media(max-height:500px) and (orientation:landscape){#vehBtns{bottom:calc(152px + env(safe-area-inset-bottom));max-height:44vh}#vehBtns button{height:38px;min-width:88px;font-size:12px}#vehEnter{bottom:calc(76px + env(safe-area-inset-bottom));height:60px;min-width:124px}#vehJoy{bottom:calc(72px + env(safe-area-inset-bottom));width:104px;height:104px}#vehPrompt{bottom:calc(148px + env(safe-area-inset-bottom));max-width:38vw}#vehHud{top:8px;left:10px;font-size:11px;max-width:42vw}}
 #vehBtns button{pointer-events:auto;min-width:92px;height:48px;border-radius:24px;border:1px solid #ffffff44;background:rgba(18,30,42,.88);color:#fff;font-size:15px;font-weight:600;cursor:pointer;padding:0 16px}
 #vehBtns button.big{background:linear-gradient(135deg,#7b3ff2,#ff5e7a);border:0}
 #vehBtns button:active{transform:scale(.95)}
@@ -7177,7 +7179,7 @@ function hud(){
   let h=$('vehHud');if(!me.on){h.style.display='none';return}
   h.style.display='block';
   h.innerHTML=`<b>${me.name}</b><br>`+
-    (me.mode==='drone'?`${drone.icon} ${drone.name} · 高 ${drone.y.toFixed(1)}m · 摄像头 ${Math.round(drone.gimbalAngle*57.3)}° · ${drone.cam==='fpv'?'第一人称':'追尾'}${drone.landing?' · 降落中':''}`:
+    (me.mode==='drone'?`${drone.icon} ${drone.name} · 高 ${drone.y.toFixed(1)}m · 摄像头 ${Math.round(drone.gimbalAngle*57.3)}° · ${drone.cam==='fpv'?'第一人称':'追尾'}${drone.landing?' · 降落中 · F 中断':drone.parkedRoof?' · 已停屋顶 '+(drone.supportY||0).toFixed(1)+'m · F 再起飞':''}`:
      me.mode==='drive'?`驾驶 ${me.veh.name}`:me.mode==='pass'?`乘坐 ${me.veh.name}`:'步行 · WASD 移动')+
     (me.mode==='drone'
       ?`<br><span style="color:#9fc">WASD 移动 · E升/Q降 · ←→转向 · R/T摄像头角度 · Shift加速 · C相机</span>`
@@ -7201,7 +7203,7 @@ function nearestVehicle(){
   return{veh:best,dist:bd}}
 function enterVehicle(){
   if(me.mode!=='walk')return exitVehicle();
-  let{veh,dist}=nearestVehicle();if(!veh||dist>(veh.kind==='bus'?11:veh.kind==='tank'?10:7.5))return;
+  let{veh,dist}=nearestVehicle();let enterR=(veh&&veh.kind==='bus'?11:veh&&veh.kind==='tank'?10:7.5)*((innerWidth<640||'ontouchstart'in window)?1.7:1);if(!veh||dist>enterR)return;
   me.mode='drive';me.seat=0;veh.driver='me'
   me.veh=veh;veh.doorT=1;
   if(veh.kind==='war'||veh.kind==='j8')startEngine();
@@ -7821,23 +7823,101 @@ function enterCraft(c){
   activeCraft=c;drone=c.state;droneM=c.model;labelDrone=c.label;
   drone.returnX=me.x;drone.returnZ=me.z;drone.returnHeading=me.heading;
   me.mode='drone';me.veh=null;me.speed=0;
-  drone.landing=false;drone.takingOff=drone.y<drone.cfg.minY;
+  drone.landing=false;drone.parkedRoof=false;drone.takeoffY=drone.cfg.minY;
+  drone.takingOff=drone.y<drone.cfg.minY;
+  setTimeout(buildRoofGrid,30); /* 飞行中预建屋顶承托网格 */
   drone.vx=drone.vz=drone.vy=0;
   me.camYaw=drone.heading+Math.PI;me.camPitch=.30; /* 相机落到机尾后 */
   startEngine(); /* 复用合成声浪作旋翼声，频率在 updateDrone 里调，可删 */
   hud();return true}
-function exitDrone(){ /* F/按钮：原地自动降落，落稳后人回进入前位置 */
-  if(me.mode!=='drone'||drone.landing)return false;
+function exitDrone(){ /* F/按钮：降落中=中断悬停；停屋顶=再起飞；其余=原地降落 */
+  if(me.mode!=='drone')return false;
+  if(drone.landing){drone.landing=false;drone.vy=0;hud();return true}
+  if(drone.parkedRoof){drone.parkedRoof=false;drone.takingOff=true;
+    drone.takeoffY=drone.y+2.2;startEngine();hud();return true}
   drone.landing=true;drone.takingOff=false;hud();return true}
 function enterDrone(){return enterCraft(crafts[0])}
-function toggleCraft(c){return me.mode==='drone'?(activeCraft===c?exitDrone():false):enterCraft(c)}
+function toggleCraft(c){return me.mode==='drone'?((activeCraft===c||drone.landing)?exitDrone():false):enterCraft(c)}
 function toggleDrone(){return me.mode==='drone'?exitDrone():enterCraft(nearestCraft().craft)}
 function toggleDroneCam(){
   if(me.mode!=='drone')return;
   drone.cam=drone.cam==='chase'?'fpv':'chase';
   droneM.group.visible=drone.cam!=='fpv'; /* 第一人称隐藏机身防挡镜头 */
   hud()}
+
+/* ===== 屋顶降落（2026-12-21）：所有建筑屋顶可降落 =====
+ * 向上三角面空间网格求最高承托面；落屋顶停稳保持飞行模式，F 再起飞；
+ * 落地面照旧退出回步行。手动 Q 下降同样被屋顶面托住不穿顶。 */
+let roofGrid=null,roofCell=8,roofGridTris=0;
+function buildRoofGrid(){
+  if(roofGrid)return roofGrid;
+  let sc=window.__qd&&window.__qd.scene;if(!sc)return null;
+  sc.updateMatrixWorld(true);
+  roofGrid=new Map();let count=0;
+  sc.traverse(o=>{
+    if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+    for(let p=o;p;p=p.parent)if(p===vehGroup)return; /* 车辆/飞行器/人物不作承托 */
+    let g=o.geometry,pos=g.attributes.position,idx=g.index?g.index.array:null;
+    let e=o.matrixWorld.elements,n=idx?idx.length:pos.count;
+    for(let i=0;i<n;i+=3){
+      let pts=[];
+      for(let k=0;k<3;k++){
+        let vi=idx?idx[i+k]:i+k,px=pos.getX(vi),py=pos.getY(vi),pz=pos.getZ(vi);
+        pts.push([e[0]*px+e[4]*py+e[8]*pz+e[12],e[1]*px+e[5]*py+e[9]*pz+e[13],e[2]*px+e[6]*py+e[10]*pz+e[14]])}
+      let[a,b,c]=pts;
+      let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+      let nl=Math.hypot(nx,ny,nz);
+      if(!nl||ny<0.45*nl)continue;                 /* 只收朝上的面 */
+      if(Math.min(a[1],b[1],c[1])<0.25)continue;   /* 地面走默认 0 */
+      let minX=Math.min(a[0],b[0],c[0]),maxX=Math.max(a[0],b[0],c[0]);
+      let minZ=Math.min(a[2],b[2],c[2]),maxZ=Math.max(a[2],b[2],c[2]);
+      if(maxX-minX>90||maxZ-minZ>90)continue;
+      let tri=[a[0],a[2],a[1],b[0],b[2],b[1],c[0],c[2],c[1]];
+      for(let gx=Math.floor(minX/roofCell);gx<=Math.floor(maxX/roofCell);gx++)
+        for(let gz=Math.floor(minZ/roofCell);gz<=Math.floor(maxZ/roofCell);gz++){
+          let key=gx+','+gz,arr=roofGrid.get(key);
+          if(!arr){arr=[];roofGrid.set(key,arr)}
+          arr.push(tri);count++}}});
+  roofGridTris=count;return roofGrid}
+function roofSupportAt(x,z,belowY){
+  /* belowY 以下的最高承托面（防贴楼侧飞时被屋顶顶上去）；地面=0 */
+  let best=0;
+  if(!buildRoofGrid())return best;
+  let arr=roofGrid.get(Math.floor(x/roofCell)+','+Math.floor(z/roofCell));
+  if(!arr)return best;
+  for(let t of arr){
+    let d=(t[4]-t[7])*(t[0]-t[6])+(t[6]-t[3])*(t[1]-t[7]);
+    if(Math.abs(d)<1e-9)continue;
+    let l1=((t[4]-t[7])*(x-t[6])+(t[6]-t[3])*(z-t[7]))/d;
+    let l2=((t[7]-t[1])*(x-t[6])+(t[0]-t[6])*(z-t[7]))/d;
+    let l3=1-l1-l2;
+    if(l1<-0.001||l2<-0.001||l3<-0.001)continue;
+    let y=l1*t[2]+l2*t[5]+l3*t[8];
+    if(y>best&&y<=belowY)best=y}
+  return best}
+function teleportToDrone(){ /* B/按钮：人传送到无人机旁边站承托面，切回步行 */
+  if(!me.on)return false;
+  let best=null;
+  for(let a=0;a<8;a++){
+    let ang=drone.heading+a*Math.PI/4;
+    let px=drone.x+Math.cos(ang)*2.4,pz=drone.z-Math.sin(ang)*2.4;
+    let sup=roofSupportAt(px,pz,drone.y+1);
+    if(!best||sup>best.sup)best={x:px,z:pz,sup}}
+  drone.landing=false;drone.vx=drone.vz=drone.vy=0;
+  me.mode='walk';me.veh=null;me.speed=0;
+  me.x=best.x;me.z=best.z;me.y=best.sup;me.vy=0;me.groundY=best.sup;
+  me.heading=Math.atan2(drone.x-me.x,drone.z-me.z);
+  me.camYaw=me.heading+Math.PI;me.camPitch=.32;
+  if(me.avatar){me.avatar.root.position.set(me.x,me.y,me.z);me.avatar.root.rotation.y=me.heading}
+  stopEngine();hud();return true}
 function finishLanding(){
+  if((drone.supportY||0)>0.5){ /* 落屋顶：停稳保持飞行模式，F 再起飞 */
+    drone.y=drone.landY;drone.vx=drone.vz=drone.vy=0;
+    drone.pitch=drone.roll=0;drone.landing=false;drone.parkedRoof=true;
+    droneM.group.position.set(drone.x,drone.y,drone.z);
+    droneM.group.rotation.set(0,drone.heading,0);
+    stopEngine();hud();return}
   drone.y=drone.cfg.groundY;drone.vx=drone.vz=drone.vy=0;
   drone.pitch=drone.roll=0;drone.landing=false;
   droneM.group.visible=true;drone.cam='chase';
@@ -7864,7 +7944,7 @@ function updateDrone(dt,time,fwd,side,shift){
   let yawIn=(keys.has('ArrowLeft')?1:0)-(keys.has('ArrowRight')?1:0);
   if(keys.has('ArrowUp'))fwd+=1;if(keys.has('ArrowDown'))fwd-=1;
   fwd=Math.max(-1,Math.min(1,fwd));side=Math.max(-1,Math.min(1,side));
-  if(drone.landing){fwd=side=up=yawIn=0}
+  if(drone.landing||drone.parkedRoof){fwd=side=up=yawIn=0}
   drone.heading+=yawIn*drone.cfg.yaw*dt; /* 左转 heading 增大 */
   let gimIn=(keys.has('KeyR')||touchBtn.gimUp?1:0)-(keys.has('KeyT')||touchBtn.gimDown?1:0);
   if(gimIn)drone.gimbalAngle=Math.max(-1.57,Math.min(.52,drone.gimbalAngle+gimIn*1.1*dt)); /* R抬头 T低头 -90..+30度 */
@@ -7875,16 +7955,20 @@ function updateDrone(dt,time,fwd,side,shift){
   let k=Math.min(1,dt*2.6);
   drone.vx+=(wantVx-drone.vx)*k;drone.vz+=(wantVz-drone.vz)*k;
   drone.x+=drone.vx*dt;drone.z+=drone.vz*dt;clampDroneXZ();
-  /* 高度：起飞自动爬到 1.2m；降落自动落到地面；其余 E/Q 控制并钳 1.2~180 */
-  let wantVy=up*(boost?10:6);
+  /* 高度：起飞自动爬升；降落落到正下方承托面（屋顶/地面）；E/Q 钳承托面~180 */
+  let sup=roofSupportAt(drone.x,drone.z,drone.y-drone.cfg.groundY+.75);
+  drone.supportY=sup;
+  let floorY=sup+drone.cfg.groundY;
+  if(drone.parkedRoof){drone.y=floorY;drone.vx=drone.vz=drone.vy=0}
+  let wantVy=drone.parkedRoof?0:up*(boost?10:6);
   if(drone.takingOff){wantVy=Math.max(wantVy,2.4);
-    if(drone.y>=drone.cfg.minY)drone.takingOff=false}
-  if(drone.landing)wantVy=drone.y>4?-4.5:-2.0;
+    if(drone.y>=(drone.takeoffY||drone.cfg.minY))drone.takingOff=false}
+  if(drone.landing)wantVy=drone.y>floorY+4?-4.5:-2.0;
   drone.vy+=(wantVy-drone.vy)*Math.min(1,dt*3.2);
   drone.y+=drone.vy*dt;
   if(!drone.landing&&!drone.takingOff)
-    drone.y=Math.max(drone.cfg.minY,Math.min(DRONE_Y_MAX,drone.y));
-  if(drone.landing&&drone.y<=drone.cfg.groundY+.02){finishLanding();return}
+    drone.y=Math.max(Math.max(drone.cfg.minY,floorY),Math.min(DRONE_Y_MAX,drone.y));
+  if(drone.landing&&drone.y<=floorY+.02){drone.landY=floorY;finishLanding();return}
   /* 机身倾斜：按机头系速度分量，nose-down 为 rotation.x 正（见 md 推导） */
   let vFwd=drone.vx*sn+drone.vz*cs,vRight=-drone.vx*cs+drone.vz*sn;
   let pT=Math.max(-drone.cfg.tilt,Math.min(drone.cfg.tilt,vFwd*.024));
@@ -7935,6 +8019,7 @@ function droneFpvCam(camera){
 function droneState(){return{craft:activeCraft.id,name:drone.name,gimbalDeg:Math.round(drone.gimbalAngle*57.3),x:drone.x,z:drone.z,y:drone.y,heading:drone.heading,
   vx:drone.vx,vz:drone.vz,vy:drone.vy,speed:Math.hypot(drone.vx,drone.vz),
   cam:drone.cam,flying:me.mode==='drone',takingOff:drone.takingOff,
+  supportY:drone.supportY||0,parkedRoof:!!drone.parkedRoof,landY:drone.landY||0,
   landing:drone.landing,dist:droneDist()}}
 /* ---- 无人机 UI 按钮（拼进现有 #vehBtns 列，样式全复用） ---- */
 let droneBtn=document.createElement('button');
@@ -7966,6 +8051,10 @@ for(let[btn,flag]of[[gimUpBtn,'gimUp'],[gimDownBtn,'gimDown']]){
 let fpvBtn=document.createElement('button');fpvBtn.id='vehFpv';
 fpvBtn.textContent='🏎 穿越机 (J)';fpvBtn.onclick=()=>toggleCraft(crafts[3]);
 $('vehBtns').append(droneBtn,cargoBtn,heliBtn,fpvBtn,droneUpBtn,droneDownBtn,gimUpBtn,gimDownBtn,droneCamBtn);
+let toDroneBtn=document.createElement('button');toDroneBtn.id='vehToDrone';
+toDroneBtn.textContent='🧍 传送到无人机旁 (B)';toDroneBtn.onclick=()=>teleportToDrone();
+$('vehBtns').appendChild(toDroneBtn);
+document.body.appendChild($('vehEnter')); /* 逃出按钮列玻璃滤镜的 fixed 包含块与裁切 */
 /* ===== 召唤载具 ===== */
 let summonPanel=document.createElement('div');summonPanel.id='vehSummon';
 summonPanel.style.cssText='position:absolute;right:12px;bottom:96px;width:min(300px,86vw);max-height:62vh;overflow:auto;background:rgba(14,24,36,.94);border:1px solid #ffffff33;border-radius:18px;padding:12px;display:none;pointer-events:auto;z-index:45';
@@ -8006,21 +8095,33 @@ summonBtn.onclick=()=>{buildSummonList();
 $('vehBtns').appendChild(summonBtn);
 /* ===== 录像（canvas 录制，停止自动下载） ===== */
 let recBtn=document.createElement('button');recBtn.id='vehRec';
-recBtn.textContent='⏺ 录像 (L)';
+recBtn.textContent='⏺ 录像 MP4竖屏 (L)';
 let mediaRec=null,recChunks=[],recT0=0,recTimer=null;
 function toggleRecord(){
   if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return true}
   let cv=document.querySelector('canvas');
   if(!cv||!cv.captureStream||typeof MediaRecorder==='undefined'){
     recBtn.textContent='⏺ 此浏览器不支持录像';return false}
-  let stream=cv.captureStream(60);
-  let mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']
+  /* 竖屏窄画幅：离屏 720×1280（9:16）中心裁切当前画面（无人机模式即无人机视角） */
+  let recCv=document.createElement('canvas');recCv.width=720;recCv.height=1280;
+  let recCtx=recCv.getContext('2d');let recRaf=0;
+  let drawRec=()=>{
+    let sw=cv.height*9/16,sx=(cv.width-sw)/2;
+    if(sw>cv.width){sw=cv.width;sx=0}
+    let sh=sw*16/9,sy=(cv.height-sh)/2;
+    recCtx.drawImage(cv,sx,sy,sw,sh,0,0,720,1280);
+    recRaf=requestAnimationFrame(drawRec)};
+  drawRec();window.__recCanvas=recCv;
+  let stream=recCv.captureStream(30);
+  let mime=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4',
+            'video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
     .find(m=>MediaRecorder.isTypeSupported(m))||'';
+  if(!mime.includes('mp4'))recBtn.textContent='⏹ 录像中（此浏览器不支持 MP4，回落 WebM）';
   mediaRec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12000000}:{});
   recChunks=[];
   mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
   mediaRec.onstop=()=>{
-    clearInterval(recTimer);
+    clearInterval(recTimer);cancelAnimationFrame(recRaf);
     let type=mediaRec.mimeType||'video/webm';
     let blob=new Blob(recChunks,{type});
     let a=document.createElement('a');
@@ -8028,8 +8129,8 @@ function toggleRecord(){
     a.download='青幼3D录像-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+(type.includes('mp4')?'.mp4':'.webm');
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    recBtn.textContent='⏺ 录像 (L)';mediaRec=null};
-  mediaRec.start(500);recT0=Date.now();
+    recBtn.textContent='⏺ 录像 MP4竖屏 (L)';mediaRec=null};
+  mediaRec.start(500);recT0=Date.now();window.__recMime=mime;
   recTimer=setInterval(()=>{let s=Math.floor((Date.now()-recT0)/1000);
     recBtn.textContent='⏹ 停止录像 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
   recBtn.textContent='⏹ 停止录像 0:00';return true}
@@ -8447,6 +8548,7 @@ window.addEventListener('keydown',ev=>{
   if(!me.on)return;
   if(ev.target&&ev.target.closest&&ev.target.closest('input,textarea'))return;
   if(ev.code==='KeyF'){toggleCraft(crafts[0]);ev.preventDefault()}
+  if(ev.code==='KeyB'){teleportToDrone();ev.preventDefault()}
   if(ev.code==='KeyG'){toggleCraft(crafts[1]);ev.preventDefault()}
   if(ev.code==='KeyH'){toggleCraft(crafts[2]);ev.preventDefault()}
   if(ev.code==='KeyJ'){toggleCraft(crafts[3]);ev.preventDefault()}
@@ -8630,9 +8732,14 @@ function tick(dt,camera,orbit){
       me.heading+=dh*Math.min(1,dt*10);
       me.x+=Math.sin(me.heading)*me.speed*dt;
       me.z+=Math.cos(me.heading)*me.speed*dt;
-      [me.x,me.z]=collide(me.x,me.z,.45);
+      if((me.y||0)<1)[me.x,me.z]=collide(me.x,me.z,.45);
       me.phase+=dt*me.speed*2.6}
-    me.avatar.root.position.set(me.x,0,me.z);
+    {let sup=(roofGrid||(me.y||0)>0)?roofSupportAt(me.x,me.z,(me.y||0)+0.6):0;
+     if((me.y||0)>sup+.02){me.vy=(me.vy||0)-18*dt;me.y+=me.vy*dt;
+       if(me.y<=sup){me.y=sup;me.vy=0}}
+     else{me.y=sup;me.vy=0}
+     me.groundY=sup}
+    me.avatar.root.position.set(me.x,me.y||0,me.z);
     me.avatar.root.rotation.y=me.heading;me.avatar.root.scale.setScalar(1);
     if(me.avatar.parts&&me.avatar.parts.legL&&Math.abs(me.avatar.parts.legL.rotation.x)>1.2){
       me.avatar.parts.legL.rotation.x=0;me.avatar.parts.legR.rotation.x=0;
@@ -8696,8 +8803,8 @@ function tick(dt,camera,orbit){
     let nc=nearestCraft();
     if(nc.dist<nc.craft.state.cfg.enterDist){pr.style.display='block';
       pr.textContent=`按 ${nc.craft.key.slice(3)} 飞${nc.craft.state.name} ${nc.craft.state.icon}`}
-    else if(veh&&dist<(veh.kind==='bus'?11:veh.kind==='tank'?10:7.5)){pr.style.display='block';
-      pr.textContent=`按 E 上车 · ${veh.name}`}
+    else if(veh&&dist<(veh.kind==='bus'?11:veh.kind==='tank'?10:7.5)*((innerWidth<640||'ontouchstart'in window)?1.7:1)){pr.style.display='block';
+      pr.textContent=(innerWidth<640?'点「上车」搭乘 · ':'按 E 上车 · ')+veh.name}
     else pr.style.display='none';
     $('vehEnter').textContent='上车 (E)'}
   else if(me.mode==='drone'){pr.style.display='block';
@@ -8721,7 +8828,7 @@ function tick(dt,camera,orbit){
   /* 跟随相机（无人机第一人称直接接管） */
   if(!droneFpvCam(camera)){
   let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
-    :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
+    :me.mode==='walk'?{x:me.x,z:me.z,h:(me.y||0)+1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
   let dist=me.mode==='drone'?drone.cfg.camDist
     :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?19:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
   if(me.mode==='drive'&&Math.abs(me.veh.speed)>3&&!dragId){
@@ -8746,7 +8853,7 @@ function tick(dt,camera,orbit){
   return true}
 let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
   state:()=>({on:me.on,joined:me.joined,id:me.id,mode:me.mode,
-    x:me.x,z:me.z,heading:me.heading,speed:me.mode==='drive'?me.veh.speed:me.speed,
+    x:me.x,z:me.z,y:me.y||0,groundY:me.groundY||0,heading:me.heading,speed:me.mode==='drive'?me.veh.speed:me.speed,
     veh:me.veh?me.veh.id:null,vehSpeed:me.veh?me.veh.speed:0,
     remotes:[...remotes.values()].map(r=>({id:r.id,name:r.name,x:r.x,z:r.z,
       vehIdx:r.vehIdx,seat:r.seat,speed:r.speed})),
@@ -8757,6 +8864,9 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
   press:(code,down)=>{if(down)keys.add(code);else keys.delete(code)},
   chat:()=>{},chatLog:()=>[],
   toggleTop,apologize:()=>triggerApology(true),drone:droneState,toggleDrone,enterDrone,exitDrone,toggleDroneCam,teleportDrone:(mx,my)=>{let w=W2(mx,my,0);drone.x=w[0];drone.z=w[2];droneM.group.position.set(drone.x,drone.y,drone.z)},
+  roofSupportAt:(x,z,below)=>roofSupportAt(x,z,below==null?1e9:below),
+  roofGridInfo:()=>({built:!!roofGrid,tris:roofGridTris}),teleportToDrone,
+  setDrone:(x,y,z)=>{drone.x=x;drone.y=y;drone.z=z;drone.vx=drone.vz=drone.vy=0;droneM.group.position.set(x,y,z)},
   dog:()=>({x:dog.x,z:dog.z,state:dog.state,carry:dog.carry,apologyT:dog.apologyT}),
   region:()=>curRegion?curRegion.name:null,
   regions:REGIONS,
@@ -8766,7 +8876,7 @@ let api={tick,group:vehGroup,vehicles,start:startCampus,enter:enterVehicle,
     gender:me.avatar.gender||null,triangles:me.avatar.triangles||null}:null,
   snapCam:()=>{if(!lastCam)return false;
     let target=me.mode==='drone'?{x:drone.x,z:drone.z,h:drone.y}
-      :me.mode==='walk'?{x:me.x,z:me.z,h:1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
+      :me.mode==='walk'?{x:me.x,z:me.z,h:(me.y||0)+1.6}:{x:me.veh.x,z:me.veh.z,h:1.4};
     let dist=me.mode==='drone'?10.5
       :me.mode==='walk'?7.5:me.veh.kind==='bus'?16.5:me.veh.kind==='tank'?19:me.veh.kind==='sweeper'?12.5:me.veh.kind==='forklift'?10:me.veh.kind==='bike'||me.veh.kind==='ebike'?8.5:11.5;
     lastCam.position.set(target.x+Math.sin(me.camYaw)*Math.cos(me.camPitch)*dist,
