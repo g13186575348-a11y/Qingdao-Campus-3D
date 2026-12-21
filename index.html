@@ -268,7 +268,7 @@ nav button{scroll-snap-align:center;min-width:max-content;padding:9px 11px}
 (()=>{
 "use strict";
 const box=document.getElementById("loading"), status=box.querySelector('span'), fill=box.querySelector('i'),
-  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006411805"),
+  hint=box.querySelector('small'), action=box.querySelector('button'), total=Number("006412467"),
   log=document.getElementById('qdBytes'),conn=navigator.connection, started=performance.now();
 let last=started, failed=false, complete=false, current=0, worker, recover=false, active=true;
 const st=window.QDLoad={lite:!!(conn&&(conn.saveData||/2g/.test(conn.effectiveType)))||navigator.deviceMemory<=2,
@@ -5991,6 +5991,7 @@ function qdDirectory(api){
   #mode #qdEditBtn span{display:inline!important}
   @media(max-width:1060px),(max-height:600px){#mode #qdEditBtn{grid-column:span 12;grid-row:4}}
   #anchors{z-index:35}
+  #gtaMap{position:static;width:112px;height:112px}
   body.qdLmEditing .vehName{pointer-events:none!important}
   body.qdLmEditing #anchors button{cursor:grab;touch-action:none}
   body.qdLmEditing #anchors button:active{cursor:grabbing}
