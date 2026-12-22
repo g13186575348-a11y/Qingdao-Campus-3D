@@ -9755,13 +9755,15 @@ function ownClones(){return vehicles.filter(v=>v.isClone&&v.cloneOwner==='me').l
 function cloneHook(op,info){try{if(window.__cloneHook)window.__cloneHook(op,info)}catch(e){}}
 function clearLastSummon(){lastSummon=null;window.__lastSummonVeh=null}
 function summonTo(clearR){
-  let fx=Math.sin(me.heading),fz=Math.cos(me.heading);
-  for(let lat of [0,7,-7,14,-14,21,-21,28,-28]){
+  let fx=Math.sin(me.heading),fz=Math.cos(me.heading),fallback=null;
+  for(let lat of [0,3,-3,4.5,-4.5,7,-7,10,-10,14,-14,21,-21,28,-28]){
     let px=me.x+fx*5+fz*lat,pz=me.z+fz*5-fx*lat;
     [px,pz]=collide(px,pz,1.2);
     let ok=true;
     for(let v of vehicles){if(Math.hypot(v.x-px,v.z-pz)<Math.max(clearR||6,v.kind==='bus'?9:6)){ok=false;break}}
-    if(ok)return[px,pz,me.heading]}
+    if(ok){if(Math.hypot(px-me.x,pz-me.z)<=6.8)return[px,pz,me.heading];
+      if(!fallback)fallback=[px,pz,me.heading]}}
+  if(fallback)return fallback;
   let px=me.x+fx*5,pz=me.z+fz*5;[px,pz]=collide(px,pz,1.2);
   return[px,pz,me.heading]}
 function makeCloneVehicle(base,px,pz,hd,key,owner){
