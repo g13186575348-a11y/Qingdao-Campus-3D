@@ -8380,8 +8380,8 @@ function npcTalk(dt,camera){
     let d=Math.hypot(n.x-me.x,n.z-me.z);
     if(d<4.5&&me.mode==='walk'&&(!npcBubbleT[n.name]||performance.now()-npcBubbleT[n.name]>9000)){
       npcBubbleT[n.name]=performance.now();
-      n.label.textContent=n.name+'：'+npcLines[Math.floor(Math.random()*npcLines.length)];
-      setTimeout(()=>n.label.textContent=n.name,4200)}}}
+      n.talkingUntil=performance.now()+4200;n.label.textContent=npcLines[Math.floor(Math.random()*npcLines.length)];
+      setTimeout(()=>{n.label.textContent='';n.label.style.display='none'},4200)}}}
 let fireworks=[];
 function launchFirework(){
   let cols=[[1,.35,.45],[.35,.85,1],[1,.8,.25],[.6,1,.55],[.85,.55,1]];
@@ -8789,7 +8789,7 @@ let npcs=NPC_DEFS.map((d,i)=>{
   let avatar=makeAvatar(d[0],d[1],d[2]);
   avatar.root.position.set(w[0],0,w[2]);vehGroup.add(avatar.root);
   let label=document.createElement('div');label.className='vehName';
-  label.textContent=d[0];label.style.opacity='.85';$('vehLabels').appendChild(label);
+  label.textContent='';label.style.opacity='.85';label.style.display='none';label.dataset.npcName='hidden';$('vehLabels').appendChild(label);
   return{name:d[0],avatar,label,route,seg:(seg+1)%route.length,
     x:w[0],z:w[2],heading:0,phase:i*1.7,speed:1.15+((i*29)%60)/100,wait:0}});
 function updateNpcs(dt,time,camera){
@@ -8808,7 +8808,7 @@ function updateNpcs(dt,time,camera){
     n.avatar.root.position.set(n.x,0,n.z);
     n.avatar.root.rotation.y=n.heading;
     n.avatar.animate({dt,time,speed:n.speed,phase:n.phase,wave:false,heading:n.heading});
-    if(camera&&Math.hypot(camera.position.x-n.x,camera.position.z-n.z)<75)
+    if(camera&&n.talkingUntil&&performance.now()<n.talkingUntil&&Math.hypot(camera.position.x-n.x,camera.position.z-n.z)<75)
       placeLabel(n.label,n.x,2.15,n.z,camera);
     else n.label.style.display='none'}}
 
